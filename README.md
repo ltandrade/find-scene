@@ -48,6 +48,10 @@ As chaves ficam só no `localStorage` do seu navegador e são enviadas apenas ao
 
 > Bancos abertos quase não têm quadros de filmes recentes (direitos autorais). Para isso, o painel traz os filmes sugeridos pelas IAs com atalhos para Film-Grab e Google, e a barra "Procurar também em" abre Film-Grab, Giphy, Tenor, YouTube, Vimeo, Pinterest, Tumblr e Google já com a busca. Confira a licença antes de usar em trabalho comercial.
 
+## Como a busca fica melhor com poucos resultados
+
+Os bancos abertos casam palavras literalmente e têm poucas etiquetas. Por isso as IAs são instruídas a escrever termos curtos (1 a 3 palavras), do mais específico ao mais amplo. Se um termo rende menos de 3 resultados, a busca passa direto para o termo mais curto que sobrou, até juntar uns 8 resultados (no máximo 3 chamadas ao Openverse e 4 às demais fontes).
+
 ## Limites conhecidos
 
 - As chamadas às APIs públicas dependem do navegador (CORS) e dos limites de uso de cada serviço anônimo. Os testes automáticos usam respostas simuladas; o comportamento ao vivo de cada serviço deve ser conferido ao usar.

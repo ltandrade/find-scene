@@ -90,7 +90,7 @@
   };
 
   /* ---------- plano das IAs ---------- */
-  var PLAN_LIMIT = { queries: 5, motion: 3, film: 2, films: 4 };
+  var PLAN_LIMIT = { queries: 6, motion: 4, film: 2, films: 4 };
 
   /* O pedido que vai para as IAs. Elas só escrevem termos de busca; nenhuma gera imagem. */
   FS.planPrompt = function (text, sel) {
@@ -107,9 +107,9 @@
       ids,
       'JSON keys:',
       '"filters": object with keys among ' + FS.GROUPS.map(function (g) { return g.id; }).join(', ') + '; each value must be one allowed id; include only what the request clearly implies.',
-      '"queries": 3 to 5 English phrases for photo banks, most specific first, 2 to 6 plain visual words each, no film titles.',
-      '"motion_queries": 2 to 3 English phrases for GIF and video sites that show the camera technique or transition.',
-      '"film_queries": 1 to 2 English phrases for film-still archives.',
+      '"queries": 4 to 6 English search terms for open photo banks. These banks match keywords literally and have few tags, so each term must be 1 to 3 common words (for example "neon sign", "night street", "neon portrait"). Order from most specific to broadest; the last two terms must be one or two broad words. No film titles.',
+      '"motion_queries": 2 to 4 English terms of 1 to 3 words for GIF and video sites that show the camera technique or the transition (for example "dolly zoom", "whip pan", "match cut"); the last one must be broad.',
+      '"film_queries": 1 to 2 short English terms for film-still archives.',
       '"films": up to 4 well-known films that show this look, as "Title (Director, year)"; use [] if unsure.'
     ].join('\n');
   };
@@ -187,8 +187,8 @@
       order.forEach(function (id) { if (best === null || votes[id] > votes[best]) best = id; });
       if (best) out.filters[g.id] = best;
     });
-    out.queries = interleave(list.map(function (e) { return e.plan.queries; }), 6);
-    out.motion = interleave(list.map(function (e) { return e.plan.motion; }), 5);
+    out.queries = interleave(list.map(function (e) { return e.plan.queries; }), 8);
+    out.motion = interleave(list.map(function (e) { return e.plan.motion; }), 6);
     out.film = interleave(list.map(function (e) { return e.plan.film; }), 3);
     out.films = interleave(list.map(function (e) { return e.plan.films; }), 6);
     return out;
@@ -208,8 +208,8 @@
     }
     return {
       sel: selAll,
-      queries: uniq(((plan && plan.queries) || []).concat(FS.relax(FS.buildParts(selAll, f), cinematic)), 6),
-      motionQueries: uniq(((plan && plan.motion) || []).concat(FS.relaxMotion(selAll, f)), 5)
+      queries: uniq(((plan && plan.queries) || []).concat(FS.relax(FS.buildParts(selAll, f), cinematic)), 9),
+      motionQueries: uniq(((plan && plan.motion) || []).concat(FS.relaxMotion(selAll, f)), 6)
     };
   };
 

@@ -132,7 +132,7 @@ test('parsePlan aceita JSON com cerca, filtra ids inválidos e limita listas', (
   const p = FS.parsePlan(raw);
   assert.deepStrictEqual(obj(p.filters), { shot: 'cu', tone: 'neon' });
   assert.deepStrictEqual(arr(p.queries).slice(0, 2), ['rainy neon street', 'face closeup']);
-  assert.ok(p.queries.length <= 5);
+  assert.ok(p.queries.length <= 6);
   assert.deepStrictEqual(arr(p.motion), ['dolly zoom']);
   assert.deepStrictEqual(arr(p.films), ['Blade Runner (Ridley Scott, 1982)']);
   assert.strictEqual(FS.parsePlan('desculpe, não entendi'), null);
@@ -187,6 +187,35 @@ test('isHorizontal, isMotion, mergeItems, filename', () => {
 });
 
 /* ---------- fontes de fotos ---------- */
+test('busca adaptativa: depois de poucos resultados tenta o termo mais curto que sobrou', async () => {
+  const seen = [];
+  const FS = load((url) => {
+    const q = new URL(url).searchParams.get('q');
+    seen.push(q);
+    const n = q.split(' ').length >= 4 ? 1 : 12;
+    return json({ results: Array.from({ length: n }, (_, i) => ({ id: q + i, title: 'T' + i, url: 'https://x/' + i + '.jpg', thumbnail: 'https://api/t/' + i, width: 1600, height: 900, foreign_landing_url: 'https://f', creator: 'A', creator_url: 'https://a', license: 'by', license_version: '2.0', license_url: 'https://l' })) });
+  });
+  const r = await FS.searchSource('openverse', { queries: ['low angle neon close up', 'neon lit face low angle', 'night street', 'neon'], motionQueries: [], horizontal: true, page: 1, keys: {} });
+  assert.deepStrictEqual(arr(seen), ['low angle neon close up', 'neon']);
+  assert.ok(r.items.length >= 8);
+});
+
+test('Openverse sem resultados para nenhum termo: no máximo 3 chamadas', async () => {
+  let n = 0;
+  const FS = load(() => { n++; return json({ results: [] }); });
+  const r = await FS.searchSource('openverse', { queries: ['a b c d', 'e f g h', 'i j k l', 'm n o p', 'q'], motionQueries: [], horizontal: true, page: 1, keys: {} });
+  assert.strictEqual(n, 3);
+  assert.strictEqual(r.items.length, 0);
+});
+
+test('o prompt das IAs pede termos curtos, do mais específico ao mais amplo', () => {
+  const FS = load();
+  const p = FS.planPrompt('close neon', {});
+  assert.ok(p.includes('1 to 3 common words'));
+  assert.ok(p.includes('broadest'));
+  assert.ok(p.includes('never create images'));
+});
+
 test('Openverse: normaliza, pede imagens largas e usa até 2 chamadas', async () => {
   const calls = [];
   const FS = load((url) => {

@@ -252,8 +252,12 @@
     });
   };
 
-  /* Busca numa fonte tentando as consultas em ordem (termos das IAs primeiro) até juntar resultados
-     suficientes. O Openverse anônimo tem limite curto, então usa no máximo 2 chamadas por busca. */
+  function wordCount(q) { return String(q).trim().split(/\s+/).length; }
+
+  /* Busca numa fonte tentando as consultas até juntar resultados suficientes (termos das IAs primeiro).
+     Se a consulta rendeu quase nada (menos de 3), a próxima é a mais curta que sobrou: os bancos abertos
+     casam palavras literalmente e têm poucas etiquetas, então termos curtos acham mais.
+     O Openverse anônimo tem limite de uso, então usa no máximo 3 chamadas por busca. */
   FS.searchSource = function (sourceId, ctx) {
     var def = FS.sourceDef(sourceId);
     var adapter = adapters[sourceId];
@@ -261,21 +265,31 @@
     var queries = (def.kind === 'motion' ? ctx.motionQueries : ctx.queries) || [];
     if (!queries.length) return Promise.resolve({ items: [], used: '' });
     if (def.needsKey && !(ctx.keys && ctx.keys[FS.keyOf(def)])) return Promise.reject(FS.err('needkey'));
-    var maxCalls = /^openverse/.test(sourceId) ? 2 : 4;
+    var maxCalls = /^openverse/.test(sourceId) ? 3 : 4;
+    var remaining = queries.slice();
     var acc = [];
     var used = '';
-    var i = 0;
-    function next() {
-      if (i >= queries.length || i >= maxCalls) return Promise.resolve({ items: acc, used: used });
-      var q = queries[i++];
+    var calls = 0;
+    function pick(lastCount) {
+      if (!remaining.length) return null;
+      var k = 0;
+      if (lastCount !== null && lastCount < 3) {
+        remaining.forEach(function (q, j) { if (wordCount(q) < wordCount(remaining[k])) k = j; });
+      }
+      return remaining.splice(k, 1)[0];
+    }
+    function next(lastCount) {
+      var q = calls < maxCalls ? pick(lastCount) : null;
+      if (q === null) return Promise.resolve({ items: acc, used: used });
+      calls++;
       return adapter(q, ctx).then(function (items) {
         if (items.length && !used) used = q;
         acc = FS.mergeItems(acc, items);
         if (acc.length >= TARGET_MIN) return { items: acc, used: used };
-        return next();
+        return next(items.length);
       });
     }
-    return next();
+    return next(null);
   };
 
   /* ---------- download direto ---------- */
