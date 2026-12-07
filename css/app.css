@@ -27,7 +27,6 @@ h1, h2, p { margin: 0; }
 .fs-hero { position: relative; padding: 72px var(--margem) 64px; }
 .fs-hero .display-xl { font-size: clamp(52px, 11vw, 160px); }
 .fs-hero__lead { max-width: 720px; margin-top: 32px; }
-.fs-hero__selo { position: absolute; right: calc(var(--margem) + 20px); top: 36px; }
 
 /* busca e filtros */
 .fs-busca { padding: var(--secao) var(--margem) var(--margem); padding-top: 64px; }
@@ -55,6 +54,7 @@ h1, h2, p { margin: 0; }
 .fs-chaves__linha { display: block; max-width: 520px; margin-bottom: 14px; }
 .fs-chaves__linha .fs-input { margin-bottom: 2px; }
 .fs-chaves__linha .label-s { display: block; margin-bottom: 2px; }
+.fs-chaves__aviso { margin-top: 6px; opacity: .75; text-transform: none; letter-spacing: 0; }
 
 .fs-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding-top: 28px; border-top: 1px solid var(--base-preto); }
 
@@ -118,7 +118,6 @@ h1, h2, p { margin: 0; }
 @media (max-width: 900px) {
   :root { --margem: 20px; --secao: 96px; }
   .fs-hero { padding-top: 40px; }
-  .fs-hero__selo { display: none; }
   .fs-group { grid-template-columns: 1fr; }
   .fs-chaves { grid-column: 1; }
   .fs-plano__bloco { grid-template-columns: 1fr; }

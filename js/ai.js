@@ -55,6 +55,20 @@
         return puter.ai.chat(prompt, c.model ? { model: c.model } : {});
       }).then(function (r) { return textOf(r && r.message ? r.message.content : r); });
     },
+    /* Claude (Anthropic): IA paga, usa a chave da API do próprio usuário. O cabeçalho
+       anthropic-dangerous-direct-browser-access é o que a Anthropic exige para chamadas direto do navegador. */
+    claude: function (prompt, c) {
+      return FS.fetchTimeout('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-api-key': c.key,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({ model: c.model || 'claude-haiku-5-5', max_tokens: 700, messages: [{ role: 'user', content: prompt }] })
+      }, 15000).then(function (r) { return r.json(); }).then(function (j) { return textOf(j && j.content); });
+    },
     gemini: function (prompt, c) {
       var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(c.model || 'gemini-2.5-flash') + ':generateContent';
       return FS.fetchTimeout(url, {

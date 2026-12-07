@@ -36,7 +36,6 @@
       'Shots, angles, camera moves and transitions for your next storyboard. Public AIs search free photo, GIF and video banks for you. Pin your references and download straight from the source.',
       'Planos, ángulos, movimientos de cámara y transiciones para tu próximo storyboard. IAs públicas buscan por ti en bancos gratuitos de fotos, GIFs y vídeos. Fija las referencias y descarga directo de la fuente.'
     ],
-    'hero.badge': ['Grátis ✦ sem login', 'Free ✦ no login', 'Gratis ✦ sin registro'],
     'band': ['Plano|Ângulo|Movimento|Corte|Tonalidade|Pessoas|Ação', 'Shot|Angle|Move|Cut|Tone|People|Action', 'Plano|Ángulo|Movimiento|Corte|Tonalidad|Personas|Acción'],
     'plan.run.cache': ['resposta guardada neste navegador, sem gastar o limite das IAs', 'answer saved in this browser, no AI quota used', 'respuesta guardada en este navegador, sin gastar el límite de las IAs'],
     'q.label': ['O que você quer ver?', 'What do you want to see?', '¿Qué quieres ver?'],
@@ -67,10 +66,16 @@
     'ai.sub.pollinations': ['sem chave · 1 consulta a cada 30 s', 'no key · 1 request every 30 s', 'sin clave · 1 consulta cada 30 s'],
     'ai.sub.llm7': ['sem chave', 'no key', 'sin clave'],
     'ai.sub.puter': ['GPT, Claude, Gemini · pede login grátis no Puter', 'GPT, Claude, Gemini · asks for a free Puter login', 'GPT, Claude, Gemini · pide registro gratis en Puter'],
+    'ai.sub.claude': ['IA paga · chave da API da Anthropic', 'Paid AI · Anthropic API key', 'IA de pago · clave de la API de Anthropic'],
+    'keys.paid.claude': [
+      'Claude é pago: a Anthropic cobra por uso na API (cada busca usa poucos tokens). A assinatura do Claude.ai não serve como chave. Crie uma chave só para este site e defina um limite de gasto.',
+      'Claude is paid: Anthropic bills API usage (each search uses few tokens). A Claude.ai subscription does not work as a key. Create a key just for this site and set a spending limit.',
+      'Claude es de pago: Anthropic cobra por uso de la API (cada búsqueda usa pocos tokens). La suscripción de Claude.ai no sirve como clave. Crea una clave solo para este sitio y fija un límite de gasto.'
+    ],
     'ai.sub.gemini': ['chave grátis do AI Studio', 'free AI Studio key', 'clave gratis de AI Studio'],
     'ai.sub.groq': ['chave grátis', 'free key', 'clave gratis'],
     'ai.sub.openrouter': ['chave grátis, modelos :free', 'free key, :free models', 'clave gratis, modelos :free'],
-    'keynote': ['* precisa de chave grátis, veja “Chaves opcionais”', '* needs a free key, see “Optional keys”', '* necesita clave gratis, mira “Claves opcionales”'],
+    'keynote': ['* precisa de chave (a maioria é grátis), veja “Chaves opcionais”', '* needs a key (most are free), see “Optional keys”', '* necesita clave (la mayoría es gratis), mira “Claves opcionales”'],
     'src.name': ['Fontes', 'Sources', 'Fuentes'],
     'src.hint': ['Todas gratuitas', 'All free', 'Todas gratuitas'],
     'src.photos': ['Fotos e frames', 'Photos and frames', 'Fotos y frames'],
@@ -91,9 +96,9 @@
     'src.label.pixabayvideo': ['Pixabay vídeos', 'Pixabay videos', 'Pixabay vídeos'],
     'keys.summary': ['Chaves opcionais (IAs e fontes)', 'Optional keys (AIs and sources)', 'Claves opcionales (IAs y fuentes)'],
     'keys.note': [
-      'Todas têm plano grátis. A chave fica só no seu navegador e é enviada apenas ao próprio serviço. Os modelos padrão podem mudar; edite o campo se o serviço trocar o nome.',
-      'All have a free tier. The key stays in your browser and is sent only to the service itself. Default models may change; edit the field if the service renames one.',
-      'Todas tienen plan gratis. La clave se queda solo en tu navegador y se envía únicamente al propio servicio. Los modelos por defecto pueden cambiar; edita el campo si el servicio cambia el nombre.'
+      'Quase todas têm plano grátis (o Claude é pago). A chave fica só no seu navegador e é enviada apenas ao próprio serviço. Os modelos padrão podem mudar; edite o campo se o serviço trocar o nome.',
+      'Almost all have a free tier (Claude is paid). The key stays in your browser and is sent only to the service itself. Default models may change; edit the field if the service renames one.',
+      'Casi todas tienen plan gratis (Claude es de pago). La clave se queda solo en tu navegador y se envía únicamente al propio servicio. Los modelos por defecto pueden cambiar; edita el campo si el servicio cambia el nombre.'
     ],
     'keys.get': ['pegar chave ↗', 'get a key ↗', 'obtener clave ↗'],
     'keys.model': ['Modelo', 'Model', 'Modelo'],

@@ -24,6 +24,7 @@ Site estático: HTML + CSS + JS, sem build e sem servidor próprio. Funciona no 
 | Pollinations (texto) | não | Ligada por padrão. Uma chamada a cada 30 s no máximo; entre uma e outra o app mostra "aguardando" e segue com as outras IAs. |
 | LLM7 | não | Ligada por padrão. Acesso anônimo e nome do modelo **não foram verificados**. |
 | Puter | não, pede login | Desligada por padrão. Carrega `js.puter.com` só se você ligar. |
+| Claude (Anthropic) | **paga**, chave da API | Chave em console.anthropic.com/settings/keys. Cobra por uso (cada busca usa poucos tokens). A assinatura do Claude.ai **não** serve como chave. Crie uma chave só para este site e defina um limite de gasto. Modelo padrão `claude-haiku-5-5`, editável. Tem prioridade no desempate entre as IAs. |
 | Google Gemini | chave gratuita | Chave em aistudio.google.com. Modelo editável. |
 | Groq | chave gratuita | Chave em console.groq.com. Modelo editável. |
 | OpenRouter | chave gratuita | Modelos `:free`. Modelo editável. |
@@ -43,7 +44,7 @@ Os nomes de modelo mudam com frequência: o campo "modelo" de cada IA é editáv
 | Pexels vídeos, Pixabay vídeos | vídeos | chave gratuita (opcional) |
 | Giphy, Tenor | GIFs | chave gratuita (opcional) |
 
-As chaves ficam só no `localStorage` do seu navegador e são enviadas apenas ao próprio serviço.
+As chaves ficam só no `localStorage` do seu navegador e são enviadas apenas ao próprio serviço. Clicar numa IA ou fonte que precisa de chave abre o painel "Chaves opcionais".
 
 > Bancos abertos quase não têm quadros de filmes recentes (direitos autorais). Para isso, o painel traz os filmes sugeridos pelas IAs com atalhos para Film-Grab e Google, e a barra "Procurar também em" abre Film-Grab, Giphy, Tenor, YouTube, Vimeo, Pinterest, Tumblr e Google já com a busca. Confira a licença antes de usar em trabalho comercial.
 

@@ -447,6 +447,49 @@ test('Puter: usa puter.ai.chat quando o usuário liga', async () => {
   assert.ok(res.plan.motion.includes('dolly in shot'));
 });
 
+test('Claude (IA paga): chamada à API da Anthropic direto do navegador, com chave e modelo editável', async () => {
+  const f = aiFetch([
+    ['api.anthropic.com', () => json({ content: [{ type: 'text', text: PLAN_A }] })]
+  ]);
+  const FS = load(f);
+  const def = FS.AIS[0];
+  assert.strictEqual(def.id, 'claude');
+  assert.ok(def.paid && def.needsKey);
+  const cfg = FS.defaultAiCfg();
+  cfg.on = { claude: true };
+  assert.strictEqual(FS.aiEnabled(cfg).length, 0, 'sem chave não roda');
+  cfg.keys = { claude: 'sk-ant-teste' };
+  assert.deepStrictEqual(arr(FS.aiEnabled(cfg).map((d) => d.id)), ['claude']);
+  const res = await FS.aiPlan('x y', {}, cfg);
+  assert.strictEqual(res.runs[0].state, 'ok');
+  const c = f.calls.find((x) => x.url.includes('api.anthropic.com/v1/messages'));
+  assert.strictEqual(c.opts.method, 'POST');
+  assert.strictEqual(c.opts.headers['x-api-key'], 'sk-ant-teste');
+  assert.strictEqual(c.opts.headers['anthropic-version'], '2023-06-01');
+  assert.strictEqual(c.opts.headers['anthropic-dangerous-direct-browser-access'], 'true');
+  assert.strictEqual(JSON.parse(c.opts.body).model, 'claude-haiku-5-5');
+  cfg.models = { claude: 'claude-sonnet-5-5' };
+  await FS.aiPlan('outro pedido', {}, cfg, null, { noCache: true });
+  const c2 = f.calls.filter((x) => x.url.includes('api.anthropic.com')).pop();
+  assert.strictEqual(JSON.parse(c2.opts.body).model, 'claude-sonnet-5-5');
+});
+
+test('chave do Claude inválida vira erro de chave, sem derrubar as outras IAs', async () => {
+  const f = aiFetch([
+    ['api.anthropic.com', () => json({ error: { message: 'invalid x-api-key' } }, 401)],
+    ['text.pollinations.ai', () => text(PLAN_B)]
+  ]);
+  const FS = load(f);
+  const cfg = FS.defaultAiCfg();
+  cfg.on = { claude: true, pollinations: true, llm7: false };
+  cfg.keys = { claude: 'ruim' };
+  const res = await FS.aiPlan('x y', {}, cfg);
+  const byId = {}; res.runs.forEach((r) => { byId[r.id] = r; });
+  assert.strictEqual(byId.claude.state, 'error');
+  assert.strictEqual(byId.claude.code, 'key');
+  assert.strictEqual(byId.pollinations.state, 'ok');
+});
+
 test('sem nenhuma IA ligada o plano é nulo', async () => {
   const FS = load();
   const cfg = FS.defaultAiCfg();

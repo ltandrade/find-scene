@@ -109,6 +109,7 @@
 
   /* IAs públicas de texto. Elas NÃO geram imagem: só leem o pedido e escrevem os termos de busca. */
   FS.AIS = [
+    { id: 'claude', label: 'Claude', sub: 'IA paga · chave da API da Anthropic', needsKey: true, paid: true, keyUrl: 'https://console.anthropic.com/settings/keys', model: 'claude-haiku-5-5' },
     { id: 'pollinations', label: 'Pollinations', sub: 'sem chave · 1 consulta a cada 30 s', defaultOn: true },
     { id: 'llm7', label: 'LLM7', sub: 'sem chave', defaultOn: true },
     { id: 'puter', label: 'Puter', sub: 'GPT, Claude, Gemini · pede login grátis no Puter', defaultOn: false },

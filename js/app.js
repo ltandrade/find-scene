@@ -12,7 +12,7 @@
     ['Openverse', 'https://openverse.org'], ['Wikimedia Commons', 'https://commons.wikimedia.org'], ['Internet Archive', 'https://archive.org'],
     ['Pexels', 'https://www.pexels.com'], ['Pixabay', 'https://pixabay.com'], ['Giphy', 'https://giphy.com'], ['Tenor', 'https://tenor.com'],
     ['Pollinations', 'https://pollinations.ai'], ['LLM7', 'https://llm7.io'], ['Puter', 'https://puter.com'],
-    ['Google Gemini', 'https://aistudio.google.com'], ['Groq', 'https://groq.com'], ['OpenRouter', 'https://openrouter.ai']
+    ['Claude', 'https://www.anthropic.com/claude'], ['Google Gemini', 'https://aistudio.google.com'], ['Groq', 'https://groq.com'], ['OpenRouter', 'https://openrouter.ai']
   ];
 
   function srcLabel(id) { var d = FS.sourceDef(id); return d ? FS.sourceLabel(d) : id; }
@@ -182,6 +182,8 @@
     var tokenRef = useRef(0);
     var lastRef = useRef(null);
     var toastTimer = useRef(null);
+    var keysRef = useRef(null);
+    function openKeys() { var d = keysRef.current; if (d) { d.open = true; try { d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { d.scrollIntoView(); } } }
     var autoRef = useRef({}); /* filtros ligados sozinhos (texto ou IAs): a próxima busca troca; os que o usuário clicou ficam */
 
     useEffect(function () { FS.save('findscene.pins', pins); }, [pins]);
@@ -328,7 +330,11 @@
     function clearAll() { autoRef.current = {}; setSel({}); setText(''); }
 
     function toggleSrc(id) { setSrcOn(function (prev) { var nx = Object.assign({}, prev); nx[id] = !prev[id]; return nx; }); }
-    function toggleAi(id) { setAiCfg(function (prev) { var nx = Object.assign({}, prev, { on: Object.assign({}, prev.on) }); nx.on[id] = !prev.on[id]; return nx; }); }
+    function toggleAi(id) {
+      var def = FS.AIS.filter(function (a) { return a.id === id; })[0];
+      if (def && def.needsKey && !aiCfg.keys[id]) { openKeys(); return; }
+      setAiCfg(function (prev) { var nx = Object.assign({}, prev, { on: Object.assign({}, prev.on) }); nx.on[id] = !prev.on[id]; return nx; });
+    }
 
     function setSourceKey(name, value) {
       setKeys(function (prev) { var nx = Object.assign({}, prev); nx[name] = value; return nx; });
@@ -376,7 +382,6 @@
       <section className="fs-hero">
         <${P.Titulo} tamanho="xl" antes="Find-" acento="Scene" />
         <p className="fs-hero__lead texto-l">${FS.t('hero.lead')}</p>
-        <div className="fs-hero__selo"><${P.Selo} texto=${FS.t('hero.badge')} tamanho=${150} /></div>
       </section>
 
       <${P.Faixa} itens=${FS.t('band').split('|')} />
@@ -436,7 +441,7 @@
               </div>
               ${anyKeyMissing ? html`<p className="label-s fs-fontes__nota">${FS.t('keynote')}</p>` : null}
             </div>
-            <details className="fs-chaves">
+            <details className="fs-chaves" ref=${keysRef}>
               <summary className="link-m">${FS.t('keys.summary')}</summary>
               <p className="texto-s">${FS.t('keys.note')}</p>
               ${KEY_NAMES.map(function (name) {
@@ -454,6 +459,7 @@
                     onChange=${function (ev) { setAiKey(ai.id, ev.target.value.trim()); }} />
                   <input className="fs-input fs-input--pequeno" type="text" autoComplete="off" spellCheck="false" aria-label=${FS.t('keys.model') + ' ' + ai.label} placeholder=${FS.t('keys.model') + ': ' + ai.model} value=${aiCfg.models[ai.id] || ''}
                     onChange=${function (ev) { setAiModel(ai.id, ev.target.value.trim()); }} />
+                  ${ai.paid ? html`<p className="label-s fs-chaves__aviso">${FS.t('keys.paid.' + ai.id)}</p>` : null}
                 </div>`;
               })}
             </details>
