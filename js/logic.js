@@ -51,6 +51,13 @@
 
   /* Do pedido completo até o mais simples: bancos de imagens usam AND, então
      relaxamos aos poucos até haver resultados. */
+  /* A palavra mais longa do texto (com 4 letras ou mais): costuma ser o assunto e é a consulta mais ampla. */
+  function keyWord(text) {
+    var best = '';
+    String(text || '').split(/\s+/).forEach(function (w) { if (w.length >= 4 && w.length > best.length) best = w; });
+    return best;
+  }
+
   FS.relax = function (parts, cinematic) {
     if (!parts.length) return [];
     function join(list) { return list.map(function (p) { return p.v; }).join(' ').replace(/\s+/g, ' ').trim(); }
@@ -67,7 +74,8 @@
       join(core),
       (join(tone) + ' ' + words).trim(),
       words,
-      join(tone)
+      join(tone),
+      keyWord(txt ? txt.v : '')
     ];
     var out = [];
     levels.forEach(function (q) {
@@ -90,6 +98,9 @@
     ];
     var extra = [t, (FS.item('shot', sel && sel.shot) || {}).en, (FS.item('angle', sel && sel.angle) || {}).en].filter(Boolean);
     if (!mv && !ct && extra.length) levels.push(join(extra.concat('camera shot')));
+    /* no fim, consultas curtas pelo assunto e pelo tom: os bancos abertos têm poucos GIFs e vídeos de técnica */
+    var toneItem = FS.item('tone', sel && sel.tone);
+    levels.push(t.split(/\s+/).slice(0, 2).join(' '), keyWord(t), toneItem ? toneItem.en : '');
     var out = [];
     levels.forEach(function (q) { q = q.trim(); if (q && out.indexOf(q) === -1) out.push(q); });
     return out;

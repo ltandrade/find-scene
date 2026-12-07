@@ -99,12 +99,12 @@ test('buildParts e relax: do pedido completo ao mais simples, sem repetir', () =
   assert.ok(q.length >= 5 && q.length <= 8);
   assert.strictEqual(new Set(q).size, q.length);
   /* termina com termos bem curtos: os bancos abertos casam palavras literalmente */
-  assert.strictEqual(q[q.length - 1], 'neon night');
+  assert.ok(q.includes('neon night'));
   assert.ok(q.some((x) => x.split(' ').length <= 2));
   const withText = arr(FS.relax(FS.buildParts({ shot: 'cu', tone: 'neon' }, 'man silhouette rain'), true));
   assert.ok(withText.includes('man silhouette'));
   assert.ok(withText.includes('neon night man silhouette'));
-  assert.strictEqual(withText[withText.length - 1], 'neon night');
+  assert.deepStrictEqual(withText.slice(-4), ['neon night man silhouette', 'man silhouette', 'neon night', 'silhouette']);
   assert.deepStrictEqual(arr(FS.relax(FS.buildParts({}, ''), true)), []);
   assert.deepStrictEqual(arr(FS.relax(FS.buildParts({ shot: 'cu' }, ''), false)), ['close-up']);
 });
@@ -114,7 +114,10 @@ test('relaxMotion foca na técnica (movimento e corte)', () => {
   const q = arr(FS.relaxMotion({ move: 'dzoom', cut: 'match', shot: 'cu' }, 'hallway'));
   assert.strictEqual(q[0], 'dolly zoom match cut hallway');
   assert.ok(q.includes('dolly zoom match cut'));
-  assert.strictEqual(q[q.length - 1], 'dolly zoom');
+  assert.ok(q.includes('dolly zoom'));
+  assert.strictEqual(q[q.length - 1], 'hallway'); /* por fim, o assunto sozinho */
+  const withTone = arr(FS.relaxMotion({ tone: 'neon' }, 'man silhouette rain'));
+  assert.deepStrictEqual(withTone.slice(-3), ['man silhouette', 'silhouette', 'neon night']);
   const only = arr(FS.relaxMotion({ shot: 'cu', angle: 'low' }, ''));
   assert.deepStrictEqual(only, ['close-up low angle camera shot']);
   assert.deepStrictEqual(arr(FS.relaxMotion({}, '')), []);
