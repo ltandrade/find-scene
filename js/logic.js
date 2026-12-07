@@ -56,12 +56,18 @@
     function join(list) { return list.map(function (p) { return p.v; }).join(' ').replace(/\s+/g, ' ').trim(); }
     function without(keys) { return parts.filter(function (p) { return keys.indexOf(p.k) === -1; }); }
     var core = parts.filter(function (p) { return p.k === 'text' || p.k === 'shot' || p.k === 'action' || p.k === 'angle'; }).slice(0, 2);
+    var tone = parts.filter(function (p) { return p.k === 'tone'; });
+    var txt = parts.filter(function (p) { return p.k === 'text'; })[0];
+    var words = txt ? txt.v.split(' ').filter(Boolean).slice(0, 2).join(' ') : ''; /* os 2 primeiros termos do texto livre */
     var levels = [
       join(parts) + (cinematic ? ' cinematic' : ''),
       join(parts),
       join(without(['tone', 'cut'])),
       join(without(['tone', 'cut', 'people', 'move'])),
-      join(core)
+      join(core),
+      (join(tone) + ' ' + words).trim(),
+      words,
+      join(tone)
     ];
     var out = [];
     levels.forEach(function (q) {

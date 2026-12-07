@@ -96,9 +96,15 @@ test('buildParts e relax: do pedido completo ao mais simples, sem repetir', () =
   assert.strictEqual(parts[0].k, 'text');
   const q = arr(FS.relax(parts, true));
   assert.ok(q[0].endsWith(' cinematic'));
-  assert.ok(q.length >= 4 && q.length <= 5);
+  assert.ok(q.length >= 5 && q.length <= 8);
   assert.strictEqual(new Set(q).size, q.length);
-  assert.ok(!q[q.length - 1].includes('neon'));
+  /* termina com termos bem curtos: os bancos abertos casam palavras literalmente */
+  assert.strictEqual(q[q.length - 1], 'neon night');
+  assert.ok(q.some((x) => x.split(' ').length <= 2));
+  const withText = arr(FS.relax(FS.buildParts({ shot: 'cu', tone: 'neon' }, 'man silhouette rain'), true));
+  assert.ok(withText.includes('man silhouette'));
+  assert.ok(withText.includes('neon night man silhouette'));
+  assert.strictEqual(withText[withText.length - 1], 'neon night');
   assert.deepStrictEqual(arr(FS.relax(FS.buildParts({}, ''), true)), []);
   assert.deepStrictEqual(arr(FS.relax(FS.buildParts({ shot: 'cu' }, ''), false)), ['close-up']);
 });
@@ -168,7 +174,7 @@ test('buildSearch: termos das IAs primeiro; texto livre fica de fora quando há 
   assert.ok(arr(b.queries).every((q) => !q.includes('noite')));
   assert.strictEqual(b.motionQueries[0], 'whip pan');
   const none = FS.buildSearch(null, { shot: 'cu' }, 'street', false);
-  assert.deepStrictEqual(arr(none.queries), ['street close-up']);
+  assert.deepStrictEqual(arr(none.queries), ['street close-up', 'street']);
 });
 
 test('isHorizontal, isMotion, mergeItems, filename', () => {

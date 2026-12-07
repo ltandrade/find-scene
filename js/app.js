@@ -241,7 +241,7 @@
     }
 
     function runSources(ctx, pg, token, append) {
-      var list = FS.SOURCES.filter(function (sc) { return srcOn[sc.id]; });
+      var list = FS.SOURCES.filter(function (sc) { return srcOn[sc.id] && srcReady(sc); });
       setStatus(function (prev) {
         var nx = append ? Object.assign({}, prev) : {};
         list.forEach(function (sc) { nx[sc.id] = { state: 'loading' }; });
@@ -270,7 +270,7 @@
       }
       var qq = currentQuery();
       if (!qq.original && !Object.keys(qq.sel).length) { say('toast.typeSomething'); return; }
-      if (!FS.SOURCES.some(function (sc) { return srcOn[sc.id]; })) { say('toast.pickSource'); return; }
+      if (!FS.SOURCES.some(function (sc) { return srcOn[sc.id] && srcReady(sc); })) { say('toast.pickSource'); return; }
       setSearched(true); setItems([]); setStatus({}); setPage(1);
 
       var aiOn = useAI && FS.aiEnabled(aiCfg).length > 0;
@@ -329,7 +329,12 @@
 
     function clearAll() { autoRef.current = {}; setSel({}); setText(''); }
 
-    function toggleSrc(id) { setSrcOn(function (prev) { var nx = Object.assign({}, prev); nx[id] = !prev[id]; return nx; }); }
+    function srcReady(sc) { return !sc.needsKey || !!keys[FS.keyOf(sc)]; }
+    function toggleSrc(id) {
+      var def = FS.sourceDef(id);
+      if (def && !srcReady(def)) { openKeys(); return; }
+      setSrcOn(function (prev) { var nx = Object.assign({}, prev); nx[id] = !prev[id]; return nx; });
+    }
     function toggleAi(id) {
       var def = FS.AIS.filter(function (a) { return a.id === id; })[0];
       if (def && def.needsKey && !aiCfg.keys[id]) { openKeys(); return; }
@@ -357,7 +362,7 @@
     }
 
     var activeCount = Object.keys(sel).length;
-    var enabledSrc = FS.SOURCES.filter(function (sc) { return srcOn[sc.id]; });
+    var enabledSrc = FS.SOURCES.filter(function (sc) { return srcOn[sc.id] && srcReady(sc); });
     var loading = enabledSrc.some(function (sc) { return status[sc.id] && status[sc.id].state === 'loading'; });
     var asking = !!(planInfo && planInfo.asking);
     var examples = [1, 2, 3, 4, 5].map(function (x) { return FS.t('ex.' + x); });
@@ -430,13 +435,13 @@
               <span className="label-s fs-fontes__titulo">${FS.t('src.photos')}</span>
               <div className="fs-chips">
                 ${FS.SOURCES.filter(function (sc) { return sc.kind === 'image'; }).map(function (sc) {
-                  return html`<${Chip} key=${sc.id} on=${!!srcOn[sc.id]} title=${FS.t('src.sub.' + sc.id)} onClick=${function () { toggleSrc(sc.id); }}>${FS.sourceLabel(sc)}${needsKeyMark(sc, keys[FS.keyOf(sc)])}<//>`;
+                  return html`<${Chip} key=${sc.id} on=${!!srcOn[sc.id] && srcReady(sc)} title=${FS.t('src.sub.' + sc.id)} onClick=${function () { toggleSrc(sc.id); }}>${FS.sourceLabel(sc)}${needsKeyMark(sc, keys[FS.keyOf(sc)])}<//>`;
                 })}
               </div>
               <span className="label-s fs-fontes__titulo">${FS.t('src.motion')}</span>
               <div className="fs-chips">
                 ${FS.SOURCES.filter(function (sc) { return sc.kind === 'motion'; }).map(function (sc) {
-                  return html`<${Chip} key=${sc.id} on=${!!srcOn[sc.id]} title=${FS.t('src.sub.' + sc.id)} onClick=${function () { toggleSrc(sc.id); }}>${FS.sourceLabel(sc)}${needsKeyMark(sc, keys[FS.keyOf(sc)])}<//>`;
+                  return html`<${Chip} key=${sc.id} on=${!!srcOn[sc.id] && srcReady(sc)} title=${FS.t('src.sub.' + sc.id)} onClick=${function () { toggleSrc(sc.id); }}>${FS.sourceLabel(sc)}${needsKeyMark(sc, keys[FS.keyOf(sc)])}<//>`;
                 })}
               </div>
               ${anyKeyMissing ? html`<p className="label-s fs-fontes__nota">${FS.t('keynote')}</p>` : null}
