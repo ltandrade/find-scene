@@ -1,0 +1,150 @@
+/* Portfólio — generated from tokens.json */
+:root, [data-theme="light"] {
+  --base-preto: #1f1d1e; /* Tinta de todo texto sobre off-white, lima e laranja; fundo das seções escuras (Sobre, Rodapé), slides de capa e grade de imagens. Off-white sobre preto: 15:1. */
+  --base-off-white: #f4f2ed; /* Fundo padrão do site e dos slides claros; tinta do texto sobre preto e roxo (4.9:1 sobre roxo). */
+  --acento-roxo: #665faa; /* Fundo de slide divisor de capítulo. Só com texto off-white (4.9:1); preto sobre roxo só em títulos ≥24px (≈3:1). */
+  --acento-laranja: #f15831; /* Fundo da seção CTA/Contato e do slide final. Texto sempre preto (4.9:1); off-white sobre laranja só passa em títulos ≥24px (3.0:1). */
+  --acento-lima: #d7df22; /* Destaque de ação: Botão/Pill, selos circulares, faixa marquee. Texto preto sobre lima (11.6:1). Lima como texto só sobre preto (títulos serif de destaque). */
+  --wire-placeholder: #dad8d4; /* Preenchimento de mídia ainda sem imagem (wireframe) e retrato. Mistura de off-white com ~12% de preto. */
+  --wire-linha: #b4b2af; /* Contorno de logos de cliente e do retrato; linhas secundárias. Decorativo: não usar para texto (1.9:1 sobre off-white). */
+}
+:root {
+  --margem: 40px; /* Margem lateral do site 1440 e respiro entre cabeçalho e mídia do Projeto/Item. */
+  --gutter: 20px; /* Gutter entre as 12 colunas do site; respiro entre mídia e legenda. */
+  --coluna: 95px; /* Largura de uma coluna do site 1440 e lado do módulo quadrado 95×95. Passo de coluna = coluna + gutter = 115. */
+  --secao: 160px; /* Espaço vertical entre seções do site. */
+  --slide-margem: 80px; /* Margem dos slides 1920×1080. */
+  --slide-gutter: 24px; /* Gutter do grid 12×6 dos slides. */
+  --pill-y: 16px; /* Padding vertical do Botão/Pill. */
+  --pill-x: 28px; /* Padding horizontal do Botão/Pill. */
+  --radius-0: 0px; /* Padrão: mídias, logos, faixas e blocos são retos. */
+  --radius-pill: 999px; /* Botão/Pill. Selos e retrato são círculos (50%). */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+  --text-display-xl: 700 160px/0.9 var(--font-display); /* Títulos de hero e capas de slide. Combine com acento-xl na palavra de destaque. */
+  --text-display-l: 700 96px/0.95 var(--font-display); /* Títulos de seção do site e de slides internos. */
+  --text-display-m: 700 56px/1 var(--font-display); /* Título de projeto (Projeto/Item, slide de projeto). */
+  --text-display-s: 500 32px/1.1 var(--font-display); /* Subtítulos e texto de bio grande (seção Sobre). */
+  --text-acento-xl: italic 400 172px/0.9 var(--font-serif); /* Palavra de destaque dentro de um Display XL (12px maior para casar a altura-x). */
+  --text-acento-l: italic 400 96px/0.95 var(--font-serif); /* Palavra de destaque dentro de um Display L. */
+  --text-acento-m: italic 400 40px/1.1 var(--font-serif); /* Destaque editorial e títulos pequenos (ex.: “Alguns clientes”). */
+  --text-texto-l: 400 22px/1.4 var(--font-sans); /* Lead: intro do hero, bio, contatos do slide final. */
+  --text-texto-m: 400 16px/1.5 var(--font-sans); /* Corpo: descrições de projeto. */
+  --text-texto-s: 400 13px/1.45 var(--font-sans); /* Notas e créditos. */
+  --text-label-m: 500 13px/1.2 var(--font-mono); /* Sempre em CAIXA-ALTA. Navegação, botões, cabeçalhos de slide, numeração, paginação, selos e faixa. */
+  --text-label-s: 400 11px/1.3 var(--font-mono); /* Sempre em CAIXA-ALTA. Metadados (ano, cliente, disciplina), legendas, “Clique para som ↗”. */
+  --text-link-l: 700 96px/0.95 var(--font-display); /* Display L sublinhado: links grandes do CTA. */
+  --text-link-acento: italic 400 96px/0.95 var(--font-serif); /* Acento L sublinhado: link secundário do CTA. */
+  --text-link-m: 500 13px/1.2 var(--font-mono); /* Label M sublinhado, caixa-alta: “+ Mais info”, links de texto pequenos. */
+}
+.display-xl {
+  font-family: var(--font-display);
+  font-size: 160px;
+  line-height: 0.9;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.display-l {
+  font-family: var(--font-display);
+  font-size: 96px;
+  line-height: 0.95;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.display-m {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.display-s {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.acento-xl {
+  font-family: var(--font-serif);
+  font-size: 172px;
+  line-height: 0.9;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-style: italic;
+}
+.acento-l {
+  font-family: var(--font-serif);
+  font-size: 96px;
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-style: italic;
+}
+.acento-m {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-style: italic;
+}
+.texto-l {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.texto-m {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.texto-s {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label-m {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.label-s {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.link-l {
+  font-family: var(--font-display);
+  font-size: 96px;
+  line-height: 0.95;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.link-acento {
+  font-family: var(--font-serif);
+  font-size: 96px;
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-style: italic;
+}
+.link-m {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
