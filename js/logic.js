@@ -111,12 +111,29 @@
     return toks.length ? toks : FS.norm(term).split(' ').filter(Boolean);
   };
 
-  /* O título tem todas as palavras de pelo menos uma das listas (palavra inteira; aceita plural com s). */
+  var CONNECT = { and: 1, in: 1, the: 1, a: 1, of: 1, to: 1, n: 1, with: 1, shot: 1, effect: 1 };
+
+  /* O título cita a técnica: as palavras de uma das listas aparecem juntas (em qualquer ordem, com no máximo
+     uma palavra de ligação no meio). "Dolly Bindra @ Zoom Holi" não conta como "dolly zoom". Aceita plural com s. */
   FS.titleHas = function (title, lists) {
     if (!lists || !lists.length) return true;
-    var words = ' ' + FS.norm(title) + ' ';
+    var words = FS.norm(title).split(' ').filter(Boolean);
+    function isTok(w, t) { return w === t || w === t + 's'; }
     return lists.some(function (toks) {
-      return toks.length && toks.every(function (t) { return words.indexOf(' ' + t + ' ') !== -1 || words.indexOf(' ' + t + 's ') !== -1; });
+      if (!toks.length) return false;
+      if (toks.length === 1) return words.some(function (w) { return isTok(w, toks[0]); });
+      for (var i = 0; i < words.length; i++) {
+        for (var len = toks.length; len <= toks.length + 1 && i + len <= words.length; len++) {
+          var win = words.slice(i, i + len), used = {}, hit = 0;
+          toks.forEach(function (t) {
+            for (var k = 0; k < win.length; k++) if (!used[k] && isTok(win[k], t)) { used[k] = true; hit++; break; }
+          });
+          if (hit !== toks.length) continue;
+          var extra = win.filter(function (w, k) { return !used[k]; });
+          if (extra.every(function (w) { return CONNECT[w]; })) return true;
+        }
+      }
+      return false;
     });
   };
 
@@ -367,15 +384,16 @@
   FS.fgParseMeta = function (html) {
     var head = String(html || '').slice(0, 4000);
     var text = FS.stripHtml(head.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' '));
+    /* aceita "Director: X" e "Director : X" (o Film-Grab escreve dos dois jeitos) */
     function grab(label, stops) {
-      var m = new RegExp(label + '\\s*:\\s*(.+?)\\s*(?:' + stops.join('|') + '|$)', 'i').exec(text);
+      var m = new RegExp(label + '\\s*:\\s*(.+?)\\s*(?:' + stops.map(function (x) { return x + '\\s*:'; }).join('|') + '|$)', 'i').exec(text);
       return m ? m[1].replace(/\s+/g, ' ').trim().slice(0, 80) : '';
     }
-    var stops = ['Director of Photography:', 'Director:', 'Production Design:', 'Costume Design:', 'Cinematography:', 'Year:', 'Editor:', 'Music:'];
+    var stops = ['Director of Photography', 'Director', 'Production Design', 'Costume Design', 'Cinematography', 'Year', 'Editor', 'Music'];
     var year = /Year\s*:\s*((?:19|20)\d\d)/i.exec(text) || /\/category\/((?:19|20)\d\d)\//.exec(head);
     return {
-      director: grab('Director', stops.filter(function (s) { return s !== 'Director:'; })),
-      dp: grab('Director of Photography', stops.filter(function (s) { return s !== 'Director of Photography:'; })) || grab('Cinematography', stops),
+      director: grab('Director', stops.filter(function (s) { return s !== 'Director'; })),
+      dp: grab('Director of Photography', stops.filter(function (s) { return s !== 'Director of Photography'; })) || grab('Cinematography', stops.filter(function (s) { return s !== 'Cinematography'; })),
       year: year ? year[1] : ''
     };
   };

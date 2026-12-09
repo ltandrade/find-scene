@@ -219,6 +219,11 @@ test('mustTokens e titleHas: o título precisa citar a técnica', () => {
   assert.ok(FS.titleHas('Dolly-Zoom in Jaws', lists));
   assert.ok(!FS.titleHas('Dolly parton zoomed', lists));
   assert.ok(!FS.titleHas('Funny cat video', lists));
+  assert.ok(!FS.titleHas('Dolly Bindra @ Zoom Holi Party 2015', lists), 'palavras soltas não contam');
+  assert.ok(FS.titleHas('Zoom and dolly shot compilation', lists));
+  assert.ok(FS.titleHas('The Zoom Dolly', lists), 'ordem invertida');
+  assert.ok(FS.titleHas('Steadicam shots', [FS.mustTokens('steadicam')]));
+  assert.ok(!FS.titleHas('Dolly parton and her big zoom', lists));
   assert.ok(FS.titleHas('qualquer coisa', []));
 });
 
@@ -323,6 +328,15 @@ test('fgParseMeta: diretor, fotografia e ano', () => {
   assert.strictEqual(m.director, 'Ridley Scott');
   assert.strictEqual(m.dp, 'Jordan Cronenweth');
   assert.strictEqual(m.year, '1982');
+});
+
+test('fgParseMeta: aceita espaço antes dos dois-pontos', () => {
+  const FS = load();
+  const m = FS.fgParseMeta('<p><span>Director</span> : <a href="x">Ridley Scott</a></p><p>Director of Photography : Jordan Cronenweth</p><p>Production Design: L. Paull</p><p>Year : 1982</p>');
+  assert.strictEqual(m.director, 'Ridley Scott');
+  assert.strictEqual(m.dp, 'Jordan Cronenweth');
+  assert.strictEqual(m.year, '1982');
+  assert.strictEqual(FS.fgParseMeta('<p>Director: Fulano</p><p>Cinematography: Beltrano</p>').dp, 'Beltrano');
 });
 
 test('spreadOrder: cada posição uma vez, espalhado e estável', () => {

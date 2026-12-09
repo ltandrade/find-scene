@@ -312,17 +312,14 @@
 
   function wordCount(q) { return String(q).trim().split(/\s+/).length; }
 
-  /* Vídeos e GIFs: quem cita a técnica no título vai primeiro. Nos vídeos, só ficam os que citam (ou, se faltar, os que citam uma das palavras). */
+  /* Vídeos e GIFs: quem cita a técnica no título vai primeiro. Nos vídeos, só ficam os que citam: é melhor
+     poucos resultados certos que muitos errados (a busca segue para a consulta seguinte e há os atalhos externos). */
   function rankByTitle(items, ctx, strict) {
     var lists = ctx.must || [];
     if (!lists.length) return items;
     var yes = items.filter(function (it) { return FS.titleHas(it.title, lists); });
-    if (!strict) return yes.concat(items.filter(function (it) { return yes.indexOf(it) === -1; }));
-    if (yes.length >= 3) return yes;
-    var words = [];
-    lists.forEach(function (l) { l.forEach(function (w) { words.push([w]); }); });
-    var some = items.filter(function (it) { return yes.indexOf(it) === -1 && FS.titleHas(it.title, words); });
-    return yes.concat(some);
+    if (strict) return yes;
+    return yes.concat(items.filter(function (it) { return yes.indexOf(it) === -1; }));
   }
 
   /* Busca numa fonte. Os termos das IAs vêm primeiro; se o resultado for pouco, tenta o próximo (o mais curto, se quase nada voltou).
