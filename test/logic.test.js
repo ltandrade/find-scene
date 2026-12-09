@@ -657,7 +657,9 @@ test('index.html: política de segurança, sem código de terceiros além do Put
   assert.ok(!/unsafe-inline|unsafe-eval|\*/.test(script), 'script-src sem unsafe e sem curinga');
   assert.deepStrictEqual(script.trim().split(/\s+/), ["'self'", 'https://js.puter.com']);
   ['film-grab.com', 'api.themoviedb.org', 'giphy.com', 'tenor.googleapis.com', 'api.dailymotion.com', 'api.anthropic.com'].forEach((h) => assert.ok(pol.includes(h), h));
-  assert.ok(!/frame-src[^;]*\*[^;]*(?<!puter\.com)(;|$)/.test(pol.replace(/\*\.puter\.com/g, '')), 'frame-src sem curinga solto');
+  const frames = /frame-src ([^;]+)/.exec(pol)[1].trim().split(/\s+/);
+  frames.forEach((h) => assert.ok(!h.includes('*') || /^https:\/\/\*\.(dailymotion|puter)\.com$/.test(h), 'frame-src com curinga solto: ' + h));
+  assert.ok(frames.includes('https://*.dailymotion.com'), 'o player do Dailymotion redireciona para geo.dailymotion.com');
   const order = Array.from(html.matchAll(/src="js\/([a-z0-9]+)\.js/g)).map((m) => m[1]);
   assert.deepStrictEqual(order, ['data', 'catalog', 'i18n', 'logic', 'net', 'ai', 'sources', 'app']);
   const v = new Set(Array.from(html.matchAll(/\?v=([0-9a-z-]+)/g)).map((m) => m[1]));
