@@ -102,10 +102,10 @@
 
   function cfgFor(cfg, d) { return { key: (cfg.keys || {})[d.id] || '', model: (cfg.models || {})[d.id] || d.model || '' }; }
 
-  function cacheKey(text, sel) {
+  function cacheKey(tabId, text, sel) {
     var s = {};
     Object.keys(sel || {}).sort().forEach(function (k) { s[k] = sel[k]; });
-    return FS.norm(text) + '|' + JSON.stringify(s);
+    return tabId + '|' + FS.norm(text) + '|' + JSON.stringify(s);
   }
   function cacheGet(k) {
     var e = FS.load(CACHE_KEY, {})[k];
@@ -123,11 +123,11 @@
   /* Pergunta a todas as IAs ligadas ao mesmo tempo e junta as respostas.
      Espera no máximo deadlineMs; depois da primeira resposta, só mais graceMs pelas outras.
      onRun(runs) é chamado a cada mudança, para a tela mostrar quem já respondeu. */
-  FS.aiPlan = function (text, sel, cfg, onRun, opts) {
+  FS.aiPlan = function (tabId, text, sel, cfg, onRun, opts) {
     opts = opts || {};
     var deadline = opts.deadlineMs || 10000;
     var grace = opts.graceMs || 2500;
-    var key = cacheKey(text, sel);
+    var key = cacheKey(tabId, text, sel);
     if (!opts.noCache) {
       var cached = cacheGet(key);
       if (cached) return Promise.resolve({ plan: cached, runs: [{ id: 'cache', label: '', state: 'cache' }] });
@@ -135,7 +135,7 @@
     var defs = FS.aiEnabled(cfg);
     if (!defs.length) return Promise.resolve({ plan: null, runs: [] });
 
-    var prompt = FS.planPrompt(text, sel);
+    var prompt = FS.planPrompt(tabId, text, sel);
     var runs = defs.map(function (d) { return { id: d.id, label: d.label, state: 'loading', n: 0 }; });
     var results = {};
     function snapshot() { return runs.map(function (r) { return Object.assign({}, r); }); }
@@ -163,11 +163,11 @@
         try { p = providers[d.id](prompt, cfgFor(cfg, d)); } catch (e) { p = Promise.reject(e); }
         p.then(function (raw) {
           if (done) return;
-          var plan = FS.parsePlan(raw);
+          var plan = FS.parsePlan(raw, tabId);
           if (plan) {
             results[d.id] = plan;
             runs[i].state = 'ok';
-            runs[i].n = plan.queries.length + plan.motion.length;
+            runs[i].n = plan.motion.length + plan.film.length + plan.films.length;
             if (!graceTimer) graceTimer = setTimeout(finish, grace);
           } else {
             runs[i].state = 'empty';

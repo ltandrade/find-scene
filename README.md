@@ -1,99 +1,98 @@
 # Find-Scene
 
-Busca de referências de **planos, ângulos, movimentos de câmera e transições** (cortes). IAs públicas entendem o seu pedido e pesquisam por você em bancos gratuitos de **fotos, GIFs e vídeos**. Fixe o que gostar e baixe direto da fonte.
+Busca de **cenas de filmes** para referência de storyboard e direção, em três abas:
 
-Nenhuma imagem é gerada: a IA só interpreta o pedido e devolve termos de busca. As imagens vêm sempre dos bancos abertos, com autor e licença em cada cartão.
+- **Frames**: quadros de filmes (Film-Grab e TMDB). Filtros: plano, ângulo, lente e foco, tonalidade, número de pessoas e situação. Sem movimento de câmera, porque o quadro é parado.
+- **GIFs**: efeitos de **transição** (match cut, whip pan, fade, iris, wipe…) em GIFs do Giphy e Tenor e em clipes de até 30 s do Dailymotion.
+- **Movimentos de câmera**: **vídeos** de cenas com dolly zoom, plano-sequência, steadicam, grua, órbita… (Dailymotion e YouTube).
 
-Site estático: HTML + CSS + JS, sem build e sem servidor próprio. Funciona no GitHub Pages e também abrindo o `index.html` direto no navegador.
+IAs públicas só **leem o pedido e escrevem termos de busca e nomes de filmes**; nenhuma imagem é gerada. Cada cartão mostra a fonte, o crédito e a licença. Fixe o que gostar e baixe direto da fonte.
+
+Site estático: HTML + CSS + JS, sem build e sem servidor próprio. Funciona no GitHub Pages e abrindo o `index.html` direto no navegador.
 
 ## O que dá para fazer
 
-- **Idiomas:** interface e busca por palavras-chave em **português, inglês e espanhol** (botões PT / EN / ES no topo). A escolha fica salva.
-- **Filtros:** plano, ângulo, movimento/efeito de câmera (whip pan, dolly zoom, rack focus…), corte/transição (match cut, jump cut, dissolve…), tonalidade, número de pessoas e tipo de ação.
-- **Texto livre:** escreva "close contra-plongée neon" (ou "close-up low angle neon", ou "primer plano contrapicado neón") e os filtros se ligam sozinhos.
-- **Várias IAs públicas em paralelo:** cada uma lê o pedido e devolve filtros, termos de foto, termos de GIF/vídeo e filmes de referência. As respostas são combinadas (voto por maioria nos filtros, termos intercalados). O painel **"O que as IAs entenderam"** mostra o que cada IA devolveu e se falhou.
-- **Fotos, GIFs e vídeos:** os resultados trazem selo GIF / VÍDEO / FILME. GIFs e vídeos têm **prévia** ao passar o mouse ou no botão "▶ Prévia".
-- **Corte (proporção):** recorta as miniaturas na tela em Original, 16:9, 1.85:1, 2.39:1 ou 4:3. "Só horizontais" vem ligado por padrão.
-- **Pin:** "✦ Fixar" guarda no seu navegador (aba *Fixados*), com exportação em JSON.
-- **Baixar:** tenta o arquivo original do servidor da fonte; se bloquear, tenta a versão reduzida e, por fim, oferece o link para abrir e salvar.
+- **Idiomas:** interface e palavras-chave em **português, inglês e espanhol** (PT / EN / ES no topo).
+- **Filtros por aba** e **texto livre**: "close contra-plongée neon" liga os filtros sozinho.
+- **+ Adicionar:** em cada grupo (movimento de câmera, transição, plano, tom, situação…) você cria o seu item com um nome e, se quiser, o termo em inglês usado na busca. Fica salvo no navegador e pode ser removido pelo ×.
+- **Várias IAs em paralelo**, com o painel "O que as IAs entenderam".
+- **Corte (proporção)** das miniaturas: Original, 16:9, 1.85:1, 2.39:1, 4:3. "Só horizontais" vem ligado.
+- **Fixar** (aba *Fixados*, com filtro Frames / GIFs / Vídeos e exportação em JSON) e **baixar** direto da fonte.
+- **Vídeos do Dailymotion e do YouTube** abrem no player deles (dentro do site). Esses vídeos **não têm download**: o botão "Fonte" leva à página.
+
+## Fontes
+
+| Aba | Fonte | Chave |
+| --- | --- | --- |
+| Frames | Film-Grab (lista própria de 216 filmes + busca do site) | não |
+| Frames | TMDB (quadros e cartazes sem texto) | chave grátis |
+| GIFs | Giphy, Tenor | chave grátis |
+| GIFs | Dailymotion, clipes de até 30 s | não |
+| Movimentos | Dailymotion | não |
+| Movimentos | YouTube | chave grátis |
+
+Nos vídeos, o título precisa citar a técnica ("dolly zoom"), para não vir vídeo qualquer. Os atalhos "Procurar também em" abrem Movie-Screencaps, Shot.Cafe, Pinterest, Google, Reddit, Vimeo etc. já com a busca.
+
+> O Film-Grab não descreve cada quadro. Tonalidade, situação e número de pessoas escolhem **quais filmes** mostrar (lista própria e etiquetas do site); plano e ângulo ajudam a escolher o filme, mas não filtram quadro a quadro.
+>
+> Quadros, GIFs e vídeos pertencem aos estúdios e autores: use como estudo e referência. Para uso comercial, procure a licença.
 
 ## IAs públicas
 
 | IA | Chave | Observações |
 | --- | --- | --- |
-| Pollinations (texto) | não | Ligada por padrão. Uma chamada a cada 30 s no máximo; entre uma e outra o app mostra "aguardando" e segue com as outras IAs. |
-| LLM7 | não | Ligada por padrão. Acesso anônimo e nome do modelo **não foram verificados**. |
-| Puter | não, pede login | Desligada por padrão. Carrega `js.puter.com` só se você ligar. |
-| Claude (Anthropic) | **paga**, chave da API | Chave em console.anthropic.com/settings/keys. Cobra por uso (cada busca usa poucos tokens). A assinatura do Claude.ai **não** serve como chave. Crie uma chave só para este site e defina um limite de gasto. Modelo padrão `claude-haiku-5-5`, editável. Tem prioridade no desempate entre as IAs. |
-| Google Gemini | chave gratuita | Chave em aistudio.google.com. Modelo editável. |
-| Groq | chave gratuita | Chave em console.groq.com. Modelo editável. |
-| OpenRouter | chave gratuita | Modelos `:free`. Modelo editável. |
+| Pollinations | não | Ligada. Uma chamada a cada 30 s no máximo. |
+| LLM7 | não | Ligada. |
+| Puter | pede login | Desligada. Carrega `js.puter.com` só se ligar. |
+| Claude (Anthropic) | **paga** | Chave em console.anthropic.com. Defina um limite de gasto. Modelo padrão `claude-haiku-5-5`, editável. |
+| Google Gemini, Groq, OpenRouter | grátis | Modelo editável. |
 
-Os nomes de modelo mudam com frequência: o campo "modelo" de cada IA é editável. Se uma IA falhar, a busca continua com as outras e com os filtros locais.
+## Segurança e privacidade
 
-## Fontes de busca
+A página do site tem uma seção "Segurança e privacidade" com o mesmo conteúdo, nos três idiomas. Em resumo:
 
-| Fonte | Tipo | Chave |
-| --- | --- | --- |
-| Openverse | fotos | não |
-| Wikimedia Commons | fotos | não |
-| Internet Archive | quadros de filmes de domínio público | não |
-| Openverse GIFs | GIFs | não |
-| Commons vídeos | vídeos | não |
-| Pexels, Pixabay | fotos | chave gratuita (opcional) |
-| Pexels vídeos, Pixabay vídeos | vídeos | chave gratuita (opcional) |
-| Giphy, Tenor | GIFs | chave gratuita (opcional) |
+- **Sem servidor nosso.** As chaves vão só do seu navegador para o serviço a que pertencem, por HTTPS.
+- **Chaves só na aba** (`sessionStorage`) por padrão: somem ao fechar a aba. "Lembrar as chaves neste navegador" move para o `localStorage`. As chaves guardadas por versões antigas, em texto aberto, são movidas e apagadas na primeira visita.
+- **"Apagar chaves"** e **"Apagar tudo e recarregar"** (chaves, fixados, itens seus, preferências).
+- **Política de segurança (CSP)** no `index.html`: scripts só do próprio site (e `js.puter.com`, se o Puter for ligado), sem `unsafe-inline` nem `eval`, e conexões só com os serviços listados. Sem anúncios, rastreadores ou estatísticas.
+- Links e players só aceitam `https`; o player só abre endereços do Dailymotion e do YouTube (modo `nocookie`).
+- Limites: qualquer chave no navegador pode ser lida por extensões e por quem usa o computador. Use chaves só deste site, com limite de gasto, e restrinja a chave do YouTube ao site (`ltandrade.github.io`).
 
-As chaves ficam só no `localStorage` do seu navegador e são enviadas apenas ao próprio serviço. Clicar numa IA ou fonte que precisa de chave abre o painel "Chaves opcionais".
-
-> Bancos abertos quase não têm quadros de filmes recentes (direitos autorais). Para isso, o painel traz os filmes sugeridos pelas IAs com atalhos para Film-Grab e Google, e a barra "Procurar também em" abre Film-Grab, Giphy, Tenor, YouTube, Vimeo, Pinterest, Tumblr e Google já com a busca. Confira a licença antes de usar em trabalho comercial.
-
-## Como a busca fica melhor com poucos resultados
-
-Os bancos abertos casam palavras literalmente e têm poucas etiquetas. Por isso as IAs são instruídas a escrever termos curtos (1 a 3 palavras), do mais específico ao mais amplo. Se um termo rende menos de 3 resultados, a busca passa direto para o termo mais curto que sobrou, até juntar uns 8 resultados (no máximo 3 chamadas ao Openverse e 4 às demais fontes).
+Os testes (`test/logic.test.js`) conferem a CSP, o armazenamento das chaves, a migração, a limpeza e que a chave nunca vai na URL das IAs.
 
 ## Limites conhecidos
 
-- As chamadas às APIs públicas dependem do navegador (CORS) e dos limites de uso de cada serviço anônimo. Os testes automáticos usam respostas simuladas; o comportamento ao vivo de cada serviço deve ser conferido ao usar.
-- Os filmes sugeridos pelas IAs são sugestões e podem estar errados: confira.
-- As IAs entendem melhor termos de cinema em inglês; por isso os termos de busca enviados aos bancos são sempre em inglês, mesmo que você escreva em PT ou ES.
+- As APIs públicas dependem do navegador (CORS) e dos limites de cada serviço. Os testes usam respostas simuladas; confira ao vivo.
+- O Film-Grab recusa rajadas: o site faz um pedido por vez, com pausa. A primeira busca de Frames leva alguns segundos.
+- Filmes sugeridos pelas IAs podem estar errados: confira.
+- Os termos de busca vão em inglês, mesmo que você escreva em PT ou ES.
 
 ## Rodar localmente
 
-Dá para abrir o `index.html` com duplo clique. Ou:
-
 ```bash
-python3 -m http.server 8000   # ou qualquer servidor estático
-# abra http://localhost:8000
+python3 -m http.server 8000   # ou abra o index.html
+node --test test/logic.test.js
 ```
-
-Testes (sem dependências): `node --test test/logic.test.js`
 
 ## Publicar no GitHub Pages
 
-Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`.
+Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`. Ao mudar arquivos, troque o `?v=` em `index.html`.
 
 ## Estrutura
 
 ```
-index.html        página
-css/app.css       estilos do app (só tokens do design system)
-js/data.js        taxonomia, fontes (SOURCES) e IAs (AIS)
-js/i18n.js        textos PT/EN/ES, rótulos e palavras-chave por idioma
-js/logic.js       interpretar texto, prompt do planejador, combinar planos das IAs, montar buscas
-js/net.js         fetch com tempo limite, erros, armazenamento local
-js/ai.js          provedores de IA, execução em paralelo, cache de planos
-js/sources.js     adaptadores das fontes, download, links externos
+index.html        página e política de segurança (CSP)
+css/app.css       estilos (só tokens do design system)
+js/data.js        abas, filtros, fontes e IAs
+js/catalog.js     216 filmes com id do Film-Grab e etiquetas
+js/i18n.js        textos PT/EN/ES
+js/logic.js       texto -> filtros, escolha de filmes, plano das IAs, leitura do HTML do Film-Grab
+js/net.js         fetch com limite de tempo, fila do Film-Grab, armazenamento e chaves
+js/ai.js          IAs em paralelo, cache de planos
+js/sources.js     fontes, download, links externos
 js/app.js         interface (React 18 + htm, sem build)
-ds/               design system "Portfólio" (tokens.css, bundle.css, bundle.js)
-vendor/           React 18, ReactDOM 18 e htm (cópias locais, licença MIT)
-test/             testes da lógica e dos adaptadores
+ds/  vendor/      design system "Portfólio" e bibliotecas locais
+test/             testes (node:test, sem dependências)
 ```
 
-## Design
-
-Usa o design system **Portfólio**: Space Grotesk, Instrument Serif itálico, Inter e Roboto Mono (Google Fonts), off-white / preto / lima, blocos retos e componentes `Titulo`, `BotaoPill`, `Faixa` e `Selo`.
-
-## Sites de frames e referências (para consultar à parte)
-
-Film-Grab, ShotCafe, Stills Lab, Flim.ai, FrameSet, ShotDeck, Eyecannndy (GIFs de técnicas), Morphic (movimentos de câmera animados).
+Criado por [www.ltandrade.com](https://www.ltandrade.com).

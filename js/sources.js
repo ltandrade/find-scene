@@ -1,209 +1,210 @@
-/* Find-Scene — fontes gratuitas de fotos, frames, GIFs e vídeos, e download direto.
-   Cada adaptador devolve itens no mesmo formato:
-   { uid, source, kind: image|gif|video|film, title, thumb, full, preview?, fallback, w, h, page,
+/* Find-Scene — fontes de cenas de filmes e download direto.
+   Frames: Film-Grab e TMDB. GIFs: Giphy, Tenor e clipes curtos do Dailymotion. Vídeos de movimento: Dailymotion e YouTube.
+   Cada fonte devolve itens no mesmo formato:
+   { uid, source, kind: image|gif|video|embed, title, thumb, full, preview?, embed?, fallback, w, h, page,
      creator, creatorUrl, license, licenseUrl }
-   thumb = miniatura; full = arquivo para baixar; preview = versão animada para a prévia (GIF). */
+   thumb = miniatura; full = arquivo para baixar; preview = versão animada (GIF); embed = endereço do player (vídeos sem arquivo). */
 (function () {
   var FS = (window.FindScene = window.FindScene || {});
 
-  var TARGET_MIN = 8; /* se as consultas até agora deram menos que isso, tenta a próxima */
+  var TARGET_MIN = 8;      /* se as consultas até agora deram menos que isso, tenta a próxima */
+  var FILMS_PER_PAGE = 6;  /* filmes por página no Film-Grab e no TMDB */
+  var STRICT = { dailymotion: 1, dmclips: 1, youtube: 1 }; /* vídeos: o título precisa citar a técnica */
+  var FG = 'https://film-grab.com/wp-json/wp/v2/';
 
-  function lic(name, version) {
-    if (!name) return '';
-    var s = String(name).toUpperCase();
-    return version ? s + ' ' + version : s;
-  }
   function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : null; }
+  function enc(s) { return encodeURIComponent(s); }
 
+  /* ---------- lista de filmes do Film-Grab ---------- */
+  var fgIds = {}; /* título -> id já descoberto nesta sessão */
+
+  function fgPostList(url) {
+    return FS.fgJson(url).then(function (j) {
+      return (Array.isArray(j) ? j : []).map(function (p) {
+        return { id: p.id, t: FS.stripHtml(p.title && p.title.rendered), link: p.link };
+      });
+    }).catch(function () { return []; });
+  }
+
+  /* Acha o filme no Film-Grab: primeiro na lista própria (já traz o id), depois pela busca do site (só título igual). */
+  function fgResolve(film) {
+    if (film.id) return Promise.resolve(film);
+    var k = FS.filmKey(film.t);
+    var known = (FS.FILMS || []).filter(function (f) { return FS.filmKey(f.t) === k; })[0];
+    if (known) return Promise.resolve(Object.assign({}, film, { id: known.id, y: film.y || known.y }));
+    if (fgIds[k]) return Promise.resolve(Object.assign({}, film, { id: fgIds[k] }));
+    return fgPostList(FG + 'posts?per_page=8&_fields=id,title,link&search=' + enc(film.t)).then(function (list) {
+      var hit = list.filter(function (p) { return FS.filmKey(p.t) === k; })[0];
+      if (!hit) return null;
+      fgIds[k] = hit.id;
+      return Object.assign({}, film, { id: hit.id });
+    });
+  }
+
+  function mixFilms(lists) {
+    var out = [], seen = {}, i = 0, more = true;
+    while (more) {
+      more = false;
+      lists.forEach(function (l) {
+        if (!l || i >= l.length) return;
+        more = true;
+        var f = l[i], k = FS.filmKey(f.t);
+        if (k && !seen[k]) { seen[k] = true; out.push(f); }
+      });
+      i++;
+    }
+    return out;
+  }
+
+  /* Filmes achados pelas etiquetas, pelos termos das IAs e pelo texto livre (só quando a lista própria não basta). */
+  function fgDiscover(ctx) {
+    var jobs = [];
+    (ctx.tags || []).slice(0, 2).forEach(function (name) {
+      var id = FS.FG_TAGS && FS.FG_TAGS[name];
+      if (id) jobs.push(function () { return fgPostList(FG + 'posts?per_page=12&_fields=id,title,link&tags=' + id); });
+    });
+    var terms = (ctx.terms || []).concat(ctx.text ? [ctx.text] : []).slice(0, 3);
+    terms.forEach(function (term) {
+      jobs.push(function () { return fgPostList(FG + 'posts?per_page=10&_fields=id,title,link&search=' + enc(term)); });
+      jobs.push(function () {
+        return FS.fgJson(FG + 'categories?per_page=3&_fields=id,name,count&search=' + enc(term)).then(function (cats) {
+          var k = FS.filmKey(term);
+          var cat = (Array.isArray(cats) ? cats : []).filter(function (c) { var n = FS.filmKey(FS.stripHtml(c.name)); return c.count > 0 && (n === k || n.indexOf(k) !== -1 || k.indexOf(n) !== -1); })[0];
+          return cat ? fgPostList(FG + 'posts?per_page=12&_fields=id,title,link&categories=' + cat.id) : [];
+        }).catch(function () { return []; });
+      });
+    });
+    var acc = [];
+    return jobs.reduce(function (p, job) {
+      return p.then(function () { return job().then(function (list) { acc.push(list.map(function (x) { return { t: x.t, id: x.id }; })); }); });
+    }, Promise.resolve()).then(function () { return mixFilms(acc); });
+  }
+
+  /* a lista de filmes é montada uma vez por busca (ctx.st é compartilhado entre as páginas) */
+  function fgFilmList(ctx) {
+    var st = ctx.st = ctx.st || {};
+    if (st.fgList) return st.fgList;
+    var local = mixFilms([(ctx.films || []).map(function (t) { return { t: t }; }), ctx.catalog || []]);
+    var p = local.length >= 12 ? Promise.resolve(local) : fgDiscover(ctx).then(function (found) { return mixFilms([local, found]); });
+    st.fgList = p;
+    return p;
+  }
+
+  function fgItems(post, K, round, fallbackTitle, fallbackYear) {
+    var html = post.content && post.content.rendered;
+    var frames = FS.fgParseFrames(html);
+    if (!frames.length) return [];
+    var meta = FS.fgParseMeta(html);
+    var name = FS.stripHtml(post.title && post.title.rendered) || fallbackTitle;
+    var year = meta.year || fallbackYear;
+    var title = name + (year && name.indexOf(String(year)) === -1 ? ' (' + year + ')' : '');
+    var creator = [meta.director, meta.dp].filter(Boolean).join(' · ');
+    var order = FS.spreadOrder(frames.length, post.id);
+    return order.slice(round * K, round * K + K).map(function (i) {
+      var f = frames[i];
+      return {
+        uid: 'fg:' + post.id + ':' + i, source: 'filmgrab', kind: 'image', title: title,
+        thumb: f.thumb, full: f.full, fallback: f.thumb === f.full ? null : f.thumb, w: null, h: null,
+        page: post.link, creator: creator, creatorUrl: '', license: FS.t('lic.film'), licenseUrl: ''
+      };
+    });
+  }
+
+  var pipelines = {};
+
+  pipelines.filmgrab = function (ctx, emit) {
+    return fgFilmList(ctx).then(function (list) {
+      if (!list.length) return { items: [], used: '' };
+      var pages = Math.max(1, Math.ceil(list.length / FILMS_PER_PAGE));
+      var pg = ctx.page - 1;
+      var round = Math.floor(pg / pages);
+      var slice = list.slice((pg % pages) * FILMS_PER_PAGE, (pg % pages) * FILMS_PER_PAGE + FILMS_PER_PAGE);
+      var K = Math.min(10, Math.max(4, Math.ceil(24 / Math.max(1, slice.length))));
+      var acc = [], names = [], failure = null;
+      var groups = [];
+      for (var i = 0; i < slice.length; i += 3) groups.push(slice.slice(i, i + 3));
+      return groups.reduce(function (p, group) {
+        return p.then(function () {
+          return Promise.all(group.map(fgResolve)).then(function (resolved) {
+            var films = resolved.filter(Boolean);
+            if (!films.length) return null;
+            var url = FG + 'posts?per_page=' + films.length + '&_fields=id,title,link,content&include=' + films.map(function (f) { return f.id; }).join(',');
+            return FS.fgJson(url).then(function (posts) {
+              var batch = [];
+              (Array.isArray(posts) ? posts : []).forEach(function (post) {
+                var f = films.filter(function (x) { return x.id === post.id; })[0] || {};
+                var its = fgItems(post, K, round, f.t || '', f.y);
+                if (its.length) names.push(FS.stripHtml(post.title && post.title.rendered));
+                batch = batch.concat(its);
+              });
+              acc = FS.mergeItems(acc, batch);
+              if (batch.length) emit(batch);
+            });
+          }).catch(function (e) { failure = failure || e; }); /* um lote que falha não derruba os outros */
+        });
+      }, Promise.resolve()).then(function () {
+        if (!acc.length && failure) throw failure;
+        return { items: acc, used: names.slice(0, 4).join(', ') };
+      });
+    });
+  };
+
+  /* ---------- TMDB (frames; chave grátis): "backdrops" são quadros e cartazes sem texto dos filmes ---------- */
+  function tmdbGet(path, ctx, params) {
+    var key = ctx.keys.tmdb;
+    var u = new URL('https://api.themoviedb.org/3/' + path);
+    Object.keys(params || {}).forEach(function (k) { u.searchParams.set(k, params[k]); });
+    var opts = null;
+    if (key.length > 40) opts = { headers: { Authorization: 'Bearer ' + key } }; /* token v4 */
+    else u.searchParams.set('api_key', key);
+    return FS.getJson(u.toString(), opts);
+  }
+
+  pipelines.tmdb = function (ctx, emit) {
+    var titles = mixFilms([(ctx.films || []).map(function (t) { return { t: t }; }), ctx.catalog || []]).map(function (f) { return { t: f.t, y: f.y }; });
+    if (!titles.length && ctx.text) titles = [{ t: ctx.text }];
+    if (!titles.length) return Promise.resolve({ items: [], used: '' });
+    var pages = Math.max(1, Math.ceil(titles.length / FILMS_PER_PAGE));
+    var pg = ctx.page - 1;
+    var round = Math.floor(pg / pages);
+    var slice = titles.slice((pg % pages) * FILMS_PER_PAGE, (pg % pages) * FILMS_PER_PAGE + FILMS_PER_PAGE);
+    var K = Math.min(10, Math.max(4, Math.ceil(24 / Math.max(1, slice.length))));
+    var acc = [], names = [];
+    return Promise.all(slice.map(function (f) {
+      var p1 = { query: f.t, include_adult: 'false' };
+      if (f.y) p1.year = String(f.y);
+      return tmdbGet('search/movie', ctx, p1).then(function (s) {
+        var k = FS.filmKey(f.t);
+        var list = (s && s.results) || [];
+        var m = list.filter(function (r) { return FS.filmKey(r.title) === k || FS.filmKey(r.original_title) === k; })[0] || (list.length && !f.y ? null : list[0]);
+        if (!m) return [];
+        return tmdbGet('movie/' + m.id + '/images', ctx, { include_image_language: 'null' }).then(function (im) {
+          var back = ((im && im.backdrops) || []).filter(function (b) { return b.file_path; });
+          if (!back.length) return [];
+          names.push(m.title);
+          var year = (m.release_date || '').slice(0, 4);
+          var title = m.title + (year ? ' (' + year + ')' : '');
+          var order = FS.spreadOrder(back.length, m.id);
+          var its = order.slice(round * K, round * K + K).map(function (i) {
+            var b = back[i];
+            return {
+              uid: 'tm:' + m.id + ':' + b.file_path, source: 'tmdb', kind: 'image', title: title,
+              thumb: 'https://image.tmdb.org/t/p/w780' + b.file_path, full: 'https://image.tmdb.org/t/p/original' + b.file_path,
+              fallback: 'https://image.tmdb.org/t/p/w1280' + b.file_path, w: num(b.width), h: num(b.height),
+              page: 'https://www.themoviedb.org/movie/' + m.id, creator: '', creatorUrl: '', license: 'TMDB', licenseUrl: 'https://www.themoviedb.org/terms-of-use'
+            };
+          });
+          acc = FS.mergeItems(acc, its);
+          emit(its);
+          return its;
+        });
+      }).catch(function (e) { if (e && (e.code === 'key' || e.code === 'rate')) throw e; return []; });
+    })).then(function () { return { items: acc, used: names.slice(0, 4).join(', ') }; });
+  };
+
+  /* ---------- consultas por texto (GIFs e vídeos): cada adaptador devolve itens de UMA consulta ---------- */
   var adapters = {};
 
-  /* ---------- Openverse (fotos e GIFs) ---------- */
-  function openverse(extension) {
-    return function (q, ctx) {
-      var u = new URL('https://api.openverse.org/v1/images/');
-      u.searchParams.set('q', q);
-      u.searchParams.set('page', String(ctx.page));
-      u.searchParams.set('page_size', '20');
-      if (ctx.horizontal) u.searchParams.set('aspect_ratio', 'wide');
-      if (extension) u.searchParams.set('extension', extension);
-      return FS.getJson(u.toString()).then(function (j) {
-        return (j.results || []).map(function (r) {
-          return {
-            uid: 'ov:' + r.id, source: extension ? 'openversegif' : 'openverse', kind: extension ? 'gif' : 'image',
-            title: r.title || q, thumb: r.thumbnail || r.url, full: r.url, preview: extension ? r.url : undefined, fallback: r.thumbnail || null,
-            w: num(r.width), h: num(r.height),
-            page: r.foreign_landing_url || r.detail_url, creator: r.creator || '', creatorUrl: r.creator_url || '',
-            license: lic(r.license, r.license_version), licenseUrl: r.license_url || ''
-          };
-        });
-      });
-    };
-  }
-  adapters.openverse = openverse(null);
-  adapters.openversegif = openverse('gif');
-
-  /* ---------- Wikimedia Commons (fotos e vídeos) ---------- */
-  function commons(filetype, kind, mimeRe) {
-    return function (q, ctx) {
-      var u = new URL('https://commons.wikimedia.org/w/api.php');
-      var p = {
-        action: 'query', format: 'json', origin: '*', generator: 'search', gsrnamespace: '6',
-        gsrlimit: '24', gsroffset: String((ctx.page - 1) * 24),
-        gsrsearch: q + ' filetype:' + filetype, prop: 'imageinfo',
-        iiprop: 'url|size|mime|extmetadata', iiurlwidth: '960',
-        iiextmetadatafilter: 'LicenseShortName|Artist|LicenseUrl'
-      };
-      Object.keys(p).forEach(function (k) { u.searchParams.set(k, p[k]); });
-      return FS.getJson(u.toString()).then(function (j) {
-        var pages = (j.query && j.query.pages) ? Object.keys(j.query.pages).map(function (k) { return j.query.pages[k]; }) : [];
-        pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
-        return pages.map(function (pg) {
-          var info = pg.imageinfo && pg.imageinfo[0];
-          if (!info || !mimeRe.test(info.mime || '')) return null;
-          var md = info.extmetadata || {};
-          var big = kind === 'image' && info.size && info.size > 25 * 1024 * 1024; /* originais enormes: baixa a versão grande reduzida */
-          return {
-            uid: 'wc:' + pg.pageid, source: kind === 'image' ? 'commons' : 'commonsvideo', kind: kind,
-            title: String(pg.title || '').replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' '),
-            thumb: info.thumburl || info.url, full: big ? (info.thumburl || info.url) : info.url, fallback: info.thumburl || null,
-            w: num(info.width), h: num(info.height),
-            page: info.descriptionurl, creator: FS.stripHtml(md.Artist && md.Artist.value), creatorUrl: '',
-            license: (md.LicenseShortName && md.LicenseShortName.value) || '', licenseUrl: (md.LicenseUrl && md.LicenseUrl.value) || ''
-          };
-        }).filter(Boolean);
-      });
-    };
-  }
-  adapters.commons = commons('bitmap', 'image', /^image\/(jpeg|png|webp)$/);
-  adapters.commonsvideo = commons('video', 'video', /^video\/(webm|mp4|ogg)$/);
-
-  /* ---------- Internet Archive (filmes de domínio público; o quadro é a capa do filme) ---------- */
-  adapters.archive = function (q, ctx) {
-    var u = new URL('https://archive.org/advancedsearch.php');
-    var clean = q.replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
-    u.searchParams.set('q', '(' + clean + ') AND mediatype:(movies)');
-    ['identifier', 'title', 'creator', 'year', 'licenseurl'].forEach(function (f) { u.searchParams.append('fl[]', f); });
-    u.searchParams.append('sort[]', 'downloads desc');
-    u.searchParams.set('rows', '24');
-    u.searchParams.set('page', String(ctx.page));
-    u.searchParams.set('output', 'json');
-    return FS.getJson(u.toString()).then(function (j) {
-      var docs = (j.response && j.response.docs) || [];
-      return docs.map(function (d) {
-        var img = 'https://archive.org/services/img/' + encodeURIComponent(d.identifier);
-        var creator = Array.isArray(d.creator) ? d.creator.join(', ') : (d.creator || '');
-        return {
-          uid: 'ia:' + d.identifier, source: 'archive', kind: 'film',
-          title: (Array.isArray(d.title) ? d.title[0] : d.title) || d.identifier,
-          thumb: img, full: img, fallback: null, w: null, h: null,
-          page: 'https://archive.org/details/' + encodeURIComponent(d.identifier),
-          creator: creator + (d.year ? (creator ? ' · ' : '') + d.year : ''), creatorUrl: '',
-          license: d.licenseurl ? 'CC' : FS.t('lic.film.pd'), licenseUrl: d.licenseurl || ''
-        };
-      });
-    });
-  };
-
-  /* ---------- Pexels (fotos e vídeos; chave grátis) ---------- */
-  adapters.pexels = function (q, ctx) {
-    var u = new URL('https://api.pexels.com/v1/search');
-    u.searchParams.set('query', q);
-    u.searchParams.set('per_page', '24');
-    u.searchParams.set('page', String(ctx.page));
-    if (ctx.horizontal) u.searchParams.set('orientation', 'landscape');
-    return FS.getJson(u.toString(), { headers: { Authorization: ctx.keys.pexels } }).then(function (j) {
-      return (j.photos || []).map(function (p) {
-        return {
-          uid: 'px:' + p.id, source: 'pexels', kind: 'image', title: p.alt || q,
-          thumb: p.src.large, full: p.src.large2x || p.src.original, fallback: p.src.large,
-          w: p.width, h: p.height, page: p.url, creator: p.photographer || '', creatorUrl: p.photographer_url || '',
-          license: 'Pexels License', licenseUrl: 'https://www.pexels.com/license/'
-        };
-      });
-    });
-  };
-
-  /* o Pexels não manda título dos vídeos; o endereço da página traz um (…/video/titulo-do-video-123/) */
-  function titleFromSlug(url) {
-    var m = /\/video\/([^/]+?)-\d+\/?$/.exec(url || '');
-    return m ? m[1].replace(/-/g, ' ') : '';
-  }
-
-  function pickPexelsFile(files) {
-    var mp4 = (files || []).filter(function (f) { return f.file_type === 'video/mp4' && f.link; });
-    if (!mp4.length) return null;
-    var ok = mp4.filter(function (f) { return (f.width || 0) <= 1280; }).sort(function (a, b) { return (b.width || 0) - (a.width || 0); });
-    return ok[0] || mp4.sort(function (a, b) { return (a.width || 0) - (b.width || 0); })[0];
-  }
-
-  adapters.pexelsvideo = function (q, ctx) {
-    var u = new URL('https://api.pexels.com/videos/search');
-    u.searchParams.set('query', q);
-    u.searchParams.set('per_page', '24');
-    u.searchParams.set('page', String(ctx.page));
-    if (ctx.horizontal) u.searchParams.set('orientation', 'landscape');
-    return FS.getJson(u.toString(), { headers: { Authorization: ctx.keys.pexels } }).then(function (j) {
-      return (j.videos || []).map(function (v) {
-        var f = pickPexelsFile(v.video_files);
-        if (!f) return null;
-        return {
-          uid: 'pxv:' + v.id, source: 'pexelsvideo', kind: 'video', title: titleFromSlug(v.url) || q,
-          thumb: v.image, full: f.link, fallback: v.image, w: v.width, h: v.height,
-          page: v.url, creator: (v.user && v.user.name) || '', creatorUrl: (v.user && v.user.url) || '',
-          license: 'Pexels License', licenseUrl: 'https://www.pexels.com/license/'
-        };
-      }).filter(Boolean);
-    });
-  };
-
-  /* ---------- Pixabay (fotos e vídeos; chave grátis) ---------- */
-  adapters.pixabay = function (q, ctx) {
-    var u = new URL('https://pixabay.com/api/');
-    u.searchParams.set('key', ctx.keys.pixabay);
-    u.searchParams.set('q', q.slice(0, 100));
-    u.searchParams.set('image_type', 'photo');
-    u.searchParams.set('per_page', '24');
-    u.searchParams.set('page', String(ctx.page));
-    u.searchParams.set('safesearch', 'true');
-    if (ctx.horizontal) u.searchParams.set('orientation', 'horizontal');
-    return FS.getJson(u.toString()).then(function (j) {
-      return (j.hits || []).map(function (p) {
-        return {
-          uid: 'pb:' + p.id, source: 'pixabay', kind: 'image', title: p.tags || q,
-          thumb: p.webformatURL, full: p.largeImageURL || p.webformatURL, fallback: p.webformatURL,
-          w: p.imageWidth, h: p.imageHeight, page: p.pageURL, creator: p.user || '',
-          creatorUrl: p.user ? 'https://pixabay.com/users/' + encodeURIComponent(p.user) + '-' + p.user_id + '/' : '',
-          license: 'Pixabay License', licenseUrl: 'https://pixabay.com/service/license-summary/'
-        };
-      });
-    });
-  };
-
-  adapters.pixabayvideo = function (q, ctx) {
-    var u = new URL('https://pixabay.com/api/videos/');
-    u.searchParams.set('key', ctx.keys.pixabay);
-    u.searchParams.set('q', q.slice(0, 100));
-    u.searchParams.set('per_page', '24');
-    u.searchParams.set('page', String(ctx.page));
-    u.searchParams.set('safesearch', 'true');
-    return FS.getJson(u.toString()).then(function (j) {
-      return (j.hits || []).map(function (p) {
-        var v = p.videos || {};
-        var f = v.medium || v.large || v.small || v.tiny;
-        if (!f || !f.url) return null;
-        var thumb = f.thumbnail || (p.picture_id ? 'https://i.vimeocdn.com/video/' + p.picture_id + '_640x360.jpg' : '');
-        return {
-          uid: 'pbv:' + p.id, source: 'pixabayvideo', kind: 'video', title: p.tags || q,
-          thumb: thumb, full: f.url, fallback: thumb || null, w: num(f.width), h: num(f.height),
-          page: p.pageURL, creator: p.user || '',
-          creatorUrl: p.user ? 'https://pixabay.com/users/' + encodeURIComponent(p.user) + '-' + p.user_id + '/' : '',
-          license: 'Pixabay License', licenseUrl: 'https://pixabay.com/service/license-summary/'
-        };
-      }).filter(Boolean);
-    });
-  };
-
-  /* ---------- Giphy e Tenor (GIFs; chave grátis) ---------- */
   adapters.giphy = function (q, ctx) {
     var u = new URL('https://api.giphy.com/v1/gifs/search');
     u.searchParams.set('api_key', ctx.keys.giphy);
@@ -252,24 +253,92 @@
     });
   };
 
+  /* Dailymotion: sem chave. Os vídeos abrem no player deles (não há arquivo para baixar). */
+  function dailymotion(source, maxSeconds) {
+    return function (q, ctx) {
+      var u = new URL('https://api.dailymotion.com/videos');
+      u.searchParams.set('search', q);
+      u.searchParams.set('fields', 'id,title,thumbnail_360_url,duration,url,owner.screenname');
+      u.searchParams.set('limit', '30');
+      u.searchParams.set('page', String(ctx.page));
+      u.searchParams.set('sort', 'relevance');
+      u.searchParams.set('family_filter', 'true');
+      return FS.getJson(u.toString()).then(function (j) {
+        return (j.list || []).filter(function (v) {
+          return v.thumbnail_360_url && (!maxSeconds || (v.duration > 0 && v.duration <= maxSeconds));
+        }).map(function (v) {
+          return {
+            uid: 'dm:' + v.id, source: source, kind: 'embed', title: FS.stripHtml(v.title) || q,
+            thumb: v.thumbnail_360_url, full: v.url, embed: 'https://www.dailymotion.com/embed/video/' + enc(v.id) + '?autoplay=1&mute=1', fallback: null,
+            w: 640, h: 360, page: v.url, creator: v['owner.screenname'] || '', creatorUrl: '', license: 'Dailymotion', licenseUrl: 'https://www.dailymotion.com/legal/terms',
+            seconds: v.duration
+          };
+        });
+      });
+    };
+  }
+  adapters.dailymotion = dailymotion('dailymotion', 0);
+  adapters.dmclips = dailymotion('dmclips', 30);
+
+  /* YouTube Data API (chave grátis). A paginação usa um código que a resposta anterior devolve. */
+  adapters.youtube = function (q, ctx) {
+    ctx.st = ctx.st || {};
+    var tokens = ctx.st.ytTokens = ctx.st.ytTokens || {};
+    if (ctx.page > 1 && !tokens[q]) return Promise.resolve([]);
+    var u = new URL('https://www.googleapis.com/youtube/v3/search');
+    u.searchParams.set('part', 'snippet');
+    u.searchParams.set('type', 'video');
+    u.searchParams.set('maxResults', '24');
+    u.searchParams.set('videoEmbeddable', 'true');
+    u.searchParams.set('safeSearch', 'moderate');
+    u.searchParams.set('q', q);
+    u.searchParams.set('key', ctx.keys.youtube);
+    if (ctx.page > 1) u.searchParams.set('pageToken', tokens[q]);
+    return FS.getJson(u.toString()).then(function (j) {
+      tokens[q] = j.nextPageToken || '';
+      return (j.items || []).filter(function (v) { return v.id && v.id.videoId && v.snippet; }).map(function (v) {
+        var th = v.snippet.thumbnails || {};
+        var img = (th.medium || th.high || th.default || {}).url;
+        return {
+          uid: 'yt:' + v.id.videoId, source: 'youtube', kind: 'embed', title: FS.stripHtml(v.snippet.title) || q,
+          thumb: img, full: 'https://www.youtube.com/watch?v=' + enc(v.id.videoId), embed: 'https://www.youtube-nocookie.com/embed/' + enc(v.id.videoId) + '?autoplay=1&mute=1',
+          fallback: null, w: 640, h: 360, page: 'https://www.youtube.com/watch?v=' + enc(v.id.videoId),
+          creator: v.snippet.channelTitle || '', creatorUrl: v.snippet.channelId ? 'https://www.youtube.com/channel/' + v.snippet.channelId : '',
+          license: 'YouTube', licenseUrl: 'https://www.youtube.com/t/terms'
+        };
+      }).filter(function (it) { return it.thumb; });
+    });
+  };
+
   function wordCount(q) { return String(q).trim().split(/\s+/).length; }
 
-  /* Busca numa fonte tentando as consultas até juntar resultados suficientes (termos das IAs primeiro).
-     Se a consulta rendeu quase nada (menos de 3), a próxima é a mais curta que sobrou: os bancos abertos
-     casam palavras literalmente e têm poucas etiquetas, então termos curtos acham mais.
-     O Openverse anônimo tem limite de uso, então usa no máximo 3 chamadas por busca. */
-  FS.searchSource = function (sourceId, ctx) {
+  /* Vídeos e GIFs: quem cita a técnica no título vai primeiro. Nos vídeos, só ficam os que citam (ou, se faltar, os que citam uma das palavras). */
+  function rankByTitle(items, ctx, strict) {
+    var lists = ctx.must || [];
+    if (!lists.length) return items;
+    var yes = items.filter(function (it) { return FS.titleHas(it.title, lists); });
+    if (!strict) return yes.concat(items.filter(function (it) { return yes.indexOf(it) === -1; }));
+    if (yes.length >= 3) return yes;
+    var words = [];
+    lists.forEach(function (l) { l.forEach(function (w) { words.push([w]); }); });
+    var some = items.filter(function (it) { return yes.indexOf(it) === -1 && FS.titleHas(it.title, words); });
+    return yes.concat(some);
+  }
+
+  /* Busca numa fonte. Os termos das IAs vêm primeiro; se o resultado for pouco, tenta o próximo (o mais curto, se quase nada voltou).
+     emit(itens) entrega resultados assim que chegam; a promessa traz o total. */
+  FS.searchSource = function (sourceId, ctx, emit) {
+    emit = emit || function () {};
     var def = FS.sourceDef(sourceId);
-    var adapter = adapters[sourceId];
-    if (!def || !adapter) return Promise.reject(FS.err('http', 'fonte desconhecida'));
-    var queries = (def.kind === 'motion' ? ctx.motionQueries : ctx.queries) || [];
-    if (!queries.length) return Promise.resolve({ items: [], used: '' });
+    if (!def) return Promise.reject(FS.err('http', 'fonte desconhecida'));
     if (def.needsKey && !(ctx.keys && ctx.keys[FS.keyOf(def)])) return Promise.reject(FS.err('needkey'));
-    var maxCalls = /^openverse/.test(sourceId) ? 3 : 4;
+    if (pipelines[sourceId]) return pipelines[sourceId](ctx, emit);
+    var adapter = adapters[sourceId];
+    if (!adapter) return Promise.reject(FS.err('http', 'fonte desconhecida'));
+    var queries = ctx.queries || [];
+    if (!queries.length) return Promise.resolve({ items: [], used: '' });
     var remaining = queries.slice();
-    var acc = [];
-    var used = '';
-    var calls = 0;
+    var acc = [], used = '', calls = 0, maxCalls = 4;
     function pick(lastCount) {
       if (!remaining.length) return null;
       var k = 0;
@@ -283,10 +352,13 @@
       if (q === null) return Promise.resolve({ items: acc, used: used });
       calls++;
       return adapter(q, ctx).then(function (items) {
-        if (items.length && !used) used = q;
-        acc = FS.mergeItems(acc, items);
+        var ranked = rankByTitle(items, ctx, !!STRICT[sourceId]);
+        if (ranked.length && !used) used = q;
+        var fresh = FS.mergeItems(acc, ranked).slice(acc.length);
+        acc = acc.concat(fresh);
+        if (fresh.length) emit(fresh);
         if (acc.length >= TARGET_MIN) return { items: acc, used: used };
-        return next(items.length);
+        return next(ranked.length);
       });
     }
     return next(null);
@@ -303,15 +375,17 @@
 
   /* Tenta baixar o arquivo original; se o servidor bloquear (CORS), tenta a versão reduzida;
      se também falhar, devolve o link para o usuário abrir (um clique dele evita bloqueio de pop-up).
+     Vídeos incorporados (Dailymotion, YouTube) não têm arquivo: devolve o link da página.
      Resolve { status: 'ok' } ou { status: 'link', url } ou { status: 'fail' }. */
   FS.download = function (item) {
+    if (item.kind === 'embed') return Promise.resolve(item.page ? { status: 'link', url: item.page } : { status: 'fail' });
     var urls = [item.full, item.fallback].filter(function (u, i, a) { return u && a.indexOf(u) === i; });
     function tryAt(i) {
       if (i >= urls.length) {
         var target = urls[0] || item.page;
         return Promise.resolve(target ? { status: 'link', url: target } : { status: 'fail' });
       }
-      return fetch(urls[i], { mode: 'cors' }).then(function (r) {
+      return fetch(urls[i], { mode: 'cors', referrerPolicy: 'no-referrer' }).then(function (r) {
         if (!r.ok) throw new Error('http ' + r.status);
         return r.blob();
       }).then(function (b) {
@@ -323,29 +397,44 @@
     return tryAt(0);
   };
 
-  /* ---------- links para outros sites (sem API aberta): consulta refinada pelas IAs ---------- */
-  FS.externalLinks = function (o) {
-    var motion = (o && o.motion) || 'camera movement';
+  /* ---------- "Procurar também em": sites sem API aberta, com a consulta já refinada ---------- */
+  FS.externalLinks = function (tab, o) {
+    var motion = (o && o.motion) || '';
     var film = (o && o.film) || motion;
-    var m = encodeURIComponent(motion), f = encodeURIComponent(film);
-    var dash = motion.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    var m = enc(motion || film || 'film'), f = enc(film || 'film');
+    var dash = String(motion || film || 'film').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (tab === 'frames') {
+      return [
+        { label: 'Film-Grab', url: 'https://film-grab.com/?s=' + f },
+        { label: 'Movie-Screencaps', url: 'https://movie-screencaps.com/?s=' + f },
+        { label: 'Shot.Cafe', url: 'https://shot.cafe/' },
+        { label: 'Pinterest', url: 'https://www.pinterest.com/search/pins/?q=' + f + '%20film%20still' },
+        { label: 'Google', url: 'https://www.google.com/search?tbm=isch&q=' + f + '%20film%20still' }
+      ];
+    }
+    if (tab === 'gifs') {
+      return [
+        { label: 'Giphy', url: 'https://giphy.com/search/' + dash },
+        { label: 'Tenor', url: 'https://tenor.com/search/' + dash + '-gifs' },
+        { label: 'Reddit r/transitions', url: 'https://www.reddit.com/r/transitions/search/?restrict_sr=1&q=' + m },
+        { label: 'Tumblr', url: 'https://www.tumblr.com/tagged/' + m },
+        { label: 'Google GIFs', url: 'https://www.google.com/search?tbm=isch&tbs=itp:animated&q=' + m + '%20movie%20scene' }
+      ];
+    }
     return [
-      { label: 'Film-Grab', url: 'https://film-grab.com/?s=' + f },
-      { label: 'Giphy', url: 'https://giphy.com/search/' + dash },
-      { label: 'Tenor', url: 'https://tenor.com/search/' + dash + '-gifs' },
-      { label: 'YouTube', url: 'https://www.youtube.com/results?search_query=' + m },
+      { label: 'YouTube', url: 'https://www.youtube.com/results?search_query=' + m + '%20movie%20scene' },
       { label: 'Vimeo', url: 'https://vimeo.com/search?q=' + m },
-      { label: 'Pinterest', url: 'https://www.pinterest.com/search/pins/?q=' + f },
-      { label: 'Tumblr', url: 'https://www.tumblr.com/tagged/' + m },
-      { label: 'Google', url: 'https://www.google.com/search?tbm=isch&q=' + f }
+      { label: 'Dailymotion', url: 'https://www.dailymotion.com/search/' + m + '/videos' },
+      { label: 'Pinterest', url: 'https://www.pinterest.com/search/pins/?q=' + m + '%20film' },
+      { label: 'Google', url: 'https://www.google.com/search?tbm=vid&q=' + m + '%20movie%20scene' }
     ];
   };
 
   FS.filmLinks = function (title) {
     var name = FS.filmTitle(title);
     return {
-      grab: 'https://film-grab.com/?s=' + encodeURIComponent(name),
-      google: 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(title + ' film still')
+      grab: 'https://film-grab.com/?s=' + enc(name),
+      google: 'https://www.google.com/search?tbm=isch&q=' + enc(title + ' film still')
     };
   };
 })();

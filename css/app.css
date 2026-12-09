@@ -8,7 +8,7 @@ a { color: inherit; }
 button { font: inherit; color: inherit; }
 h1, h2, p { margin: 0; }
 
-:where(button, a, input, summary):focus-visible { outline: 2px solid var(--acento-roxo); outline-offset: 3px; }
+:where(button, a, input, summary, iframe):focus-visible { outline: 2px solid var(--acento-roxo); outline-offset: 3px; }
 .fs-lightbox :where(button, a):focus-visible, .fs-rodape :where(a):focus-visible, .fs-toast :where(a):focus-visible { outline-color: var(--acento-lima); }
 
 /* links em botão (texto sublinhado, como link-m do sistema) */
@@ -44,6 +44,31 @@ h1, h2, p { margin: 0; }
 .fs-chip:hover { background: var(--wire-placeholder); }
 .fs-chip[aria-pressed="true"] { background: var(--acento-lima); }
 .fs-chip[aria-pressed="true"]::before { content: "✦ "; }
+
+.fs-chip--add { border-style: dashed; }
+.fs-chip--add:hover { border-style: solid; }
+.fs-chipwrap { display: inline-flex; align-items: stretch; }
+.fs-chipwrap .fs-chip { border-right: 0; }
+.fs-chipwrap__x { background: transparent; border: 1px solid var(--base-preto); border-radius: var(--radius-0); padding: 0 10px; cursor: pointer; }
+.fs-chipwrap__x:hover { background: var(--wire-placeholder); }
+.fs-group__corpo { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+/* abas: Frames, GIFs, Movimentos de câmera */
+.fs-abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--base-preto); margin-top: var(--margem); }
+.fs-tab { background: transparent; border: 0; border-right: 1px solid var(--base-preto); padding: 20px var(--margem); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.fs-tab:last-child { border-right: 0; }
+.fs-tab:hover { background: var(--wire-placeholder); }
+.fs-tab--on, .fs-tab--on:hover { background: var(--acento-lima); }
+.fs-tab__sub { text-transform: uppercase; opacity: 0.75; }
+.fs-nota { max-width: 760px; padding-bottom: 28px; opacity: 0.85; text-transform: none; letter-spacing: 0; }
+
+/* adicionar movimento, situação, plano, tom... */
+.fs-add { border: 1px solid var(--base-preto); padding: var(--gutter); display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
+.fs-add__campo { display: block; }
+.fs-add__campo .label-s { display: block; margin-bottom: 2px; }
+.fs-add__dica { opacity: 0.75; text-transform: none; letter-spacing: 0; }
+.fs-add__erro { background: var(--acento-lima); padding: 4px 8px; align-self: flex-start; text-transform: none; letter-spacing: 0; }
+.fs-add__acoes { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; }
 
 .fs-fontes { display: flex; flex-direction: column; gap: 10px; }
 .fs-fontes__titulo { text-transform: uppercase; opacity: 0.7; }
@@ -88,6 +113,7 @@ h1, h2, p { margin: 0; }
 .fs-card__abrir { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .fs-card__abrir img, .fs-card__abrir video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fs-badge { position: absolute; left: 0; top: 0; z-index: 2; background: var(--acento-lima); color: var(--base-preto); padding: 4px 10px; pointer-events: none; }
+.fs-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; background: var(--acento-lima); color: var(--base-preto); width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 20px; pointer-events: none; }
 .fs-card__estado { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; text-align: center; padding: 16px; pointer-events: none; }
 .fs-card__estado--erro { pointer-events: auto; background: var(--wire-placeholder); }
 .fs-card__meta { padding-top: 12px; }
@@ -96,11 +122,26 @@ h1, h2, p { margin: 0; }
 .fs-card__acoes { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-top: 10px; }
 .fs-mais { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; padding-top: 64px; }
 
+
+/* segurança e privacidade */
+.fs-seg { padding: var(--secao) var(--margem); border-top: 1px solid var(--base-preto); display: flex; flex-direction: column; gap: 28px; }
+.fs-seg__lead { max-width: 760px; }
+.fs-seg__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--margem) var(--gutter); counter-reset: seg; }
+.fs-seg__item { counter-increment: seg; border-top: 1px solid var(--base-preto); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.fs-seg__item h3 { margin: 0; }
+.fs-seg__item h3::before { content: counter(seg, decimal-leading-zero) "  "; opacity: 0.6; }
+.fs-seg__controles { border: 1px solid var(--base-preto); padding: var(--gutter); display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+.fs-seg__botoes { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.fs-seg__hosts { max-width: 960px; opacity: 0.8; text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
+
 /* rodapé */
 .fs-rodape { background: var(--base-preto); color: var(--base-off-white); padding: var(--margem); display: flex; flex-direction: column; gap: 20px; }
 .fs-rodape .pf-titulo em { color: var(--acento-lima); }
 .fs-rodape p.texto-m { max-width: 720px; }
 .fs-rodape__links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.fs-rodape__tmdb { max-width: 720px; opacity: 0.75; text-transform: none; letter-spacing: 0; }
+.fs-rodape__autor { border-top: 1px solid var(--base-off-white); padding-top: 16px; }
+.fs-rodape__autor a { color: var(--acento-lima); }
 
 /* ampliar */
 .fs-lightbox { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--base-preto); color: var(--base-off-white); }
@@ -108,6 +149,7 @@ h1, h2, p { margin: 0; }
 .fs-lightbox__fechar { background: none; border: 0; cursor: pointer; }
 .fs-lightbox__img { display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0 var(--margem); }
 .fs-lightbox__img img, .fs-lightbox__img video { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.fs-lightbox__frame { width: min(100%, calc((100vh - 220px) * 16 / 9)); aspect-ratio: 16 / 9; max-height: 100%; border: 0; background: #000; display: block; }
 .fs-lightbox__base { padding: 20px var(--margem) 28px; display: flex; flex-direction: column; gap: 10px; }
 .fs-lightbox__prompt { opacity: 0.8; max-height: 4.4em; overflow: auto; }
 .fs-lightbox__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-top: 6px; }
@@ -117,6 +159,8 @@ h1, h2, p { margin: 0; }
 
 @media (max-width: 900px) {
   :root { --margem: 20px; --secao: 96px; }
+  .fs-tab { padding: 14px 12px; }
+  .fs-tab__sub { display: none; }
   .fs-hero { padding-top: 40px; }
   .fs-group { grid-template-columns: 1fr; }
   .fs-chaves { grid-column: 1; }
@@ -126,5 +170,7 @@ h1, h2, p { margin: 0; }
 }
 @media (max-width: 480px) {
   .fs-grid { grid-template-columns: 1fr; }
+  .fs-seg__lista { grid-template-columns: 1fr; }
+  .fs-tab__nome { font-size: 18px; }
   .fs-nav__abas { gap: 20px; }
 }
