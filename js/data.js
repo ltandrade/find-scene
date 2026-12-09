@@ -4,6 +4,7 @@
  *  mo    : termo para buscar GIFs e vídeos (opcional; senão usa en)
  *  kw    : palavras que o usuário pode digitar (PT) para preencher o filtro sozinho
  *  fg    : etiquetas (tags) do Film-Grab que combinam com o filtro (opcional)
+ *  ey    : página da técnica no Eyecandy (eyecannndy.com/technique/<ey>), usada só como link (opcional)
  */
 (function () {
   var FS = (window.FindScene = window.FindScene || {});
@@ -11,22 +12,22 @@
   FS.GROUPS = [
     { id: 'shot', label: 'Plano', hint: 'Tamanho do enquadramento', items: [
       { id: 'xws', label: 'Grande plano geral', en: 'extreme wide shot', kw: ['grande plano geral', 'extreme wide', 'establishing shot', 'plano de estabelecimento'] },
-      { id: 'ws', label: 'Plano geral', en: 'wide shot', kw: ['plano geral', 'wide shot', 'plano aberto'] },
+      { id: 'ws', label: 'Plano geral', en: 'wide shot', ey: 'wide-shot', kw: ['plano geral', 'wide shot', 'plano aberto'] },
       { id: 'fs', label: 'Plano inteiro', en: 'full body shot', kw: ['plano inteiro', 'corpo inteiro', 'full shot', 'full body'] },
       { id: 'cs', label: 'Plano americano', en: 'cowboy shot', kw: ['plano americano', 'cowboy shot'] },
       { id: 'ms', label: 'Plano médio', en: 'medium shot', kw: ['plano medio', 'medium shot'] },
-      { id: 'cu', label: 'Primeiro plano', en: 'close-up', kw: ['primeiro plano', 'close up', 'closeup', 'close-up', 'close'] },
+      { id: 'cu', label: 'Primeiro plano', en: 'close-up', ey: 'close-up', kw: ['primeiro plano', 'close up', 'closeup', 'close-up', 'close'] },
       { id: 'ecu', label: 'Plano detalhe', en: 'extreme close-up', kw: ['plano detalhe', 'detalhe', 'extreme close', 'macro'] },
-      { id: 'ots', label: 'Sobre o ombro', en: 'over the shoulder', kw: ['sobre o ombro', 'over the shoulder', 'ots'] },
-      { id: 'pov', label: 'Câmera subjetiva (POV)', en: 'point of view shot', kw: ['camera subjetiva', 'subjetiva', 'pov', 'ponto de vista'] }
+      { id: 'ots', label: 'Sobre o ombro', en: 'over the shoulder', ey: 'over-the-shoulder', kw: ['sobre o ombro', 'over the shoulder', 'ots'] },
+      { id: 'pov', label: 'Câmera subjetiva (POV)', en: 'point of view shot', ey: 'first-person-pov', kw: ['camera subjetiva', 'subjetiva', 'pov', 'ponto de vista'] }
     ] },
     { id: 'angle', label: 'Ângulo', hint: 'Posição da câmera', items: [
       { id: 'eye', label: 'Nível dos olhos', en: 'eye level', kw: ['nivel dos olhos', 'eye level'] },
-      { id: 'low', label: 'Contra-plongée (de baixo)', en: 'low angle', kw: ['contra plongee', 'contraplongee', 'de baixo', 'low angle', 'angulo baixo'] },
-      { id: 'high', label: 'Plongée (de cima)', en: 'high angle', kw: ['plongee', 'de cima', 'high angle', 'angulo alto'] },
-      { id: 'bird', label: 'Aéreo / zenital', en: 'aerial overhead view', kw: ['zenital', 'aereo', 'bird eye', 'birds eye', 'top down', 'overhead', 'drone'] },
-      { id: 'worm', label: 'Rente ao chão', en: 'ground level view', kw: ['rente ao chao', 'worm', 'ao nivel do chao'] },
-      { id: 'dutch', label: 'Ângulo holandês', en: 'dutch angle', kw: ['holandes', 'dutch', 'inclinado', 'torto'] }
+      { id: 'low', label: 'Contra-plongée (de baixo)', en: 'low angle', ey: 'low-angle', kw: ['contra plongee', 'contraplongee', 'de baixo', 'low angle', 'angulo baixo'] },
+      { id: 'high', label: 'Plongée (de cima)', en: 'high angle', ey: 'high-angle', kw: ['plongee', 'de cima', 'high angle', 'angulo alto'] },
+      { id: 'bird', label: 'Aéreo / zenital', en: 'aerial overhead view', ey: 'overhead', kw: ['zenital', 'aereo', 'bird eye', 'birds eye', 'top down', 'overhead', 'drone'] },
+      { id: 'worm', label: 'Rente ao chão', en: 'ground level view', ey: 'worms-eye', kw: ['rente ao chao', 'worm', 'ao nivel do chao'] },
+      { id: 'dutch', label: 'Ângulo holandês', en: 'dutch angle', ey: 'dutch-angle', kw: ['holandes', 'dutch', 'inclinado', 'torto'] }
     ] },
     { id: 'lens', label: 'Lente e foco', hint: 'Efeitos de lente que ficam na imagem parada', items: [
       { id: 'bokeh', label: 'Bokeh / foco raso', en: 'shallow focus bokeh', kw: ['bokeh', 'foco raso', 'desfoque', 'shallow focus'] },
@@ -36,39 +37,39 @@
       { id: 'soft', label: 'Foco suave / névoa', en: 'soft focus haze fog', kw: ['foco suave', 'nevoa', 'neblina', 'fog', 'haze', 'fumaca', 'smoke'], fg: ['fog'] }
     ] },
     { id: 'move', label: 'Movimento de câmera', hint: 'Como a câmera se move', items: [
-      { id: 'dolly', label: 'Dolly in / out', en: 'dolly shot', mo: 'dolly shot', kw: ['dolly in', 'dolly out', 'dolly', 'travelling', 'travelling in'] },
-      { id: 'push', label: 'Push-in (aproximação)', en: 'push in', mo: 'push in shot', kw: ['push in', 'push-in', 'aproximacao', 'aproximando'] },
-      { id: 'dzoom', label: 'Dolly zoom', en: 'dolly zoom', mo: 'dolly zoom', kw: ['dolly zoom', 'vertigo', 'zolly', 'efeito vertigo'] },
-      { id: 'track', label: 'Tracking (seguindo)', en: 'tracking shot', mo: 'tracking shot', kw: ['tracking', 'seguindo', 'travelling lateral'] },
+      { id: 'dolly', label: 'Dolly in / out', en: 'dolly shot', mo: 'dolly shot', ey: 'dolly-shot', kw: ['dolly in', 'dolly out', 'dolly', 'travelling', 'travelling in'] },
+      { id: 'push', label: 'Push-in (aproximação)', en: 'push in', mo: 'push in shot', ey: 'dolly-shot', kw: ['push in', 'push-in', 'aproximacao', 'aproximando'] },
+      { id: 'dzoom', label: 'Dolly zoom', en: 'dolly zoom', mo: 'dolly zoom', ey: 'dolly-zoom', kw: ['dolly zoom', 'vertigo', 'zolly', 'efeito vertigo'] },
+      { id: 'track', label: 'Tracking (seguindo)', en: 'tracking shot', mo: 'tracking shot', ey: 'tracking', kw: ['tracking', 'seguindo', 'travelling lateral'] },
       { id: 'steadi', label: 'Steadicam', en: 'steadicam shot', mo: 'steadicam shot', kw: ['steadicam', 'estabilizador'] },
       { id: 'long', label: 'Plano-sequência', en: 'long take one shot', mo: 'long take one shot', kw: ['plano sequencia', 'plano-sequencia', 'long take', 'one shot', 'oner', 'sem cortes'] },
       { id: 'crane', label: 'Grua / crane', en: 'crane shot', mo: 'crane shot', kw: ['grua', 'crane', 'jib'] },
-      { id: 'orbit', label: 'Órbita 360°', en: 'orbit around subject', mo: 'orbit camera 360', kw: ['orbita', 'orbit', '360', 'circular'] },
-      { id: 'pan', label: 'Pan (panorâmica)', en: 'pan shot', mo: 'pan shot', kw: ['pan', 'panoramica', 'panoramica horizontal'] },
-      { id: 'tilt', label: 'Tilt (vertical)', en: 'tilt shot', mo: 'tilt shot', kw: ['tilt', 'panoramica vertical'] },
-      { id: 'whip', label: 'Whip pan', en: 'whip pan', mo: 'whip pan', kw: ['whip pan', 'whip', 'panoramica rapida', 'swish pan'] },
-      { id: 'zoom', label: 'Zoom / crash zoom', en: 'crash zoom', mo: 'crash zoom', kw: ['zoom', 'crash zoom', 'zoom rapido'] },
-      { id: 'rack', label: 'Rack focus', en: 'rack focus', mo: 'rack focus', kw: ['rack focus', 'troca de foco', 'foco seletivo'] },
-      { id: 'hand', label: 'Câmera na mão', en: 'handheld camera', mo: 'handheld camera', kw: ['camera na mao', 'handheld', 'na mao'] },
-      { id: 'aerial', label: 'Aéreo / drone', en: 'aerial drone shot', mo: 'aerial drone shot', kw: ['drone', 'aereo em movimento', 'helicoptero'] }
+      { id: 'orbit', label: 'Órbita 360°', en: 'orbit around subject', mo: 'orbit camera 360', ey: 'arc-movement', kw: ['orbita', 'orbit', '360', 'circular'] },
+      { id: 'pan', label: 'Pan (panorâmica)', en: 'pan shot', mo: 'pan shot', ey: 'pan', kw: ['pan', 'panoramica', 'panoramica horizontal'] },
+      { id: 'tilt', label: 'Tilt (vertical)', en: 'tilt shot', mo: 'tilt shot', ey: 'tilt', kw: ['tilt', 'panoramica vertical'] },
+      { id: 'whip', label: 'Whip pan', en: 'whip pan', mo: 'whip pan', ey: 'whip-pan', kw: ['whip pan', 'whip', 'panoramica rapida', 'swish pan'] },
+      { id: 'zoom', label: 'Zoom / crash zoom', en: 'crash zoom', mo: 'crash zoom', ey: 'zoom-in', kw: ['zoom', 'crash zoom', 'zoom rapido'] },
+      { id: 'rack', label: 'Rack focus', en: 'rack focus', mo: 'rack focus', ey: 'focal-shift', kw: ['rack focus', 'troca de foco', 'foco seletivo'] },
+      { id: 'hand', label: 'Câmera na mão', en: 'handheld camera', mo: 'handheld camera', ey: 'shaky-cam', kw: ['camera na mao', 'handheld', 'na mao'] },
+      { id: 'aerial', label: 'Aéreo / drone', en: 'aerial drone shot', mo: 'aerial drone shot', ey: 'aerial', kw: ['drone', 'aereo em movimento', 'helicoptero'] }
     ] },
     { id: 'cut', label: 'Efeito de transição', hint: 'Como um plano passa para o outro', items: [
-      { id: 'match', label: 'Match cut', en: 'match cut', mo: 'match cut', kw: ['match cut', 'corte por semelhanca', 'graphic match'] },
-      { id: 'jump', label: 'Jump cut', en: 'jump cut', mo: 'jump cut', kw: ['jump cut', 'corte seco rapido'] },
-      { id: 'smash', label: 'Smash cut', en: 'smash cut', mo: 'smash cut', kw: ['smash cut', 'corte abrupto'] },
-      { id: 'whipt', label: 'Whip pan transition', en: 'whip pan transition', mo: 'whip pan transition', kw: ['whip pan transition', 'whip pan', 'whip transition', 'transicao whip', 'whip pan transicao', 'whip pan transicion', 'swish transition'] },
-      { id: 'zoomt', label: 'Zoom transition', en: 'zoom transition', mo: 'zoom transition', kw: ['zoom transition', 'transicao de zoom'] },
-      { id: 'dissolve', label: 'Fusão / dissolve', en: 'cross dissolve', mo: 'cross dissolve', kw: ['fusao', 'dissolve', 'dupla exposicao', 'double exposure', 'crossfade'] },
+      { id: 'match', label: 'Match cut', en: 'match cut', mo: 'match cut', ey: 'match-cut', kw: ['match cut', 'corte por semelhanca', 'graphic match'] },
+      { id: 'jump', label: 'Jump cut', en: 'jump cut', mo: 'jump cut', ey: 'jump-cut', kw: ['jump cut', 'corte seco rapido'] },
+      { id: 'smash', label: 'Smash cut', en: 'smash cut', mo: 'smash cut', ey: 'crash-transition', kw: ['smash cut', 'corte abrupto'] },
+      { id: 'whipt', label: 'Whip pan transition', en: 'whip pan transition', mo: 'whip pan transition', ey: 'whip-pan', kw: ['whip pan transition', 'whip pan', 'whip transition', 'transicao whip', 'whip pan transicao', 'whip pan transicion', 'swish transition'] },
+      { id: 'zoomt', label: 'Zoom transition', en: 'zoom transition', mo: 'zoom transition', ey: 'zoom-in', kw: ['zoom transition', 'transicao de zoom'] },
+      { id: 'dissolve', label: 'Fusão / dissolve', en: 'cross dissolve', mo: 'cross dissolve', ey: 'double-exposure', kw: ['fusao', 'dissolve', 'dupla exposicao', 'double exposure', 'crossfade'] },
       { id: 'fade', label: 'Fade to black', en: 'fade to black', mo: 'fade to black', kw: ['fade', 'fade to black', 'escurecer', 'fade out'] },
       { id: 'iris', label: 'Iris (abre e fecha)', en: 'iris out', mo: 'iris out', kw: ['iris', 'iris out', 'iris in'] },
-      { id: 'wipe', label: 'Wipe (cortina)', en: 'wipe transition', mo: 'wipe transition', kw: ['wipe', 'cortina'] },
-      { id: 'split', label: 'Tela dividida', en: 'split screen', mo: 'split screen', kw: ['split screen', 'tela dividida'] },
+      { id: 'wipe', label: 'Wipe (cortina)', en: 'wipe transition', mo: 'wipe transition', ey: 'masking', kw: ['wipe', 'cortina'] },
+      { id: 'split', label: 'Tela dividida', en: 'split screen', mo: 'split screen', ey: 'split-screen', kw: ['split screen', 'tela dividida'] },
       { id: 'cross', label: 'Montagem paralela', en: 'parallel editing', mo: 'parallel editing', kw: ['cross cut', 'cross-cut', 'montagem paralela'] },
-      { id: 'flash', label: 'Flash / flash frame', en: 'flash transition', mo: 'flash transition', kw: ['flash', 'flash frame', 'quadro branco'] },
-      { id: 'glitch', label: 'Glitch', en: 'glitch transition', mo: 'glitch transition', kw: ['glitch', 'falha digital'] },
+      { id: 'flash', label: 'Flash / flash frame', en: 'flash transition', mo: 'flash transition', ey: 'flash-cut', kw: ['flash', 'flash frame', 'quadro branco'] },
+      { id: 'glitch', label: 'Glitch', en: 'glitch transition', mo: 'glitch transition', ey: 'datamosh', kw: ['glitch', 'falha digital'] },
       { id: 'leak', label: 'Light leak', en: 'light leak transition', mo: 'light leak transition', kw: ['light leak', 'vazamento de luz'] },
-      { id: 'spin', label: 'Giro / spin', en: 'spin transition', mo: 'spin transition', kw: ['giro', 'spin', 'rotacao'] },
-      { id: 'hidden', label: 'Corte escondido', en: 'invisible cut', mo: 'invisible cut', kw: ['corte escondido', 'corte invisivel', 'hidden cut', 'invisible cut'] }
+      { id: 'spin', label: 'Giro / spin', en: 'spin transition', mo: 'spin transition', ey: 'camera-roll', kw: ['giro', 'spin', 'rotacao'] },
+      { id: 'hidden', label: 'Corte escondido', en: 'invisible cut', mo: 'invisible cut', ey: 'pass-through', kw: ['corte escondido', 'corte invisivel', 'hidden cut', 'invisible cut'] }
     ] },
     { id: 'tone', label: 'Tonalidade', hint: 'Cor e atmosfera', items: [
       { id: 'warm', label: 'Quente / dourada', en: 'warm golden hour', kw: ['quente', 'dourada', 'dourado', 'golden hour', 'warm'] },

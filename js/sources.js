@@ -395,11 +395,25 @@
   };
 
   /* ---------- "Procurar também em": sites sem API aberta, com a consulta já refinada ---------- */
+  /* Endereço do Eyecandy (eyecannndy.com) para o filtro escolhido. O site não deixa outras páginas
+     mostrarem os GIFs dele, então o Find-Scene só leva você até a técnica certa. */
+  FS.eyeSlug = function (tab, sel) {
+    sel = sel || {};
+    var order = tab === 'moves' ? ['move', 'angle', 'shot'] : tab === 'gifs' ? ['cut'] : [];
+    for (var i = 0; i < order.length; i++) {
+      var it = FS.item(order[i], sel[order[i]]);
+      if (it && it.ey) return it.ey;
+    }
+    return tab === 'gifs' ? 'transition' : '';
+  };
+
   FS.externalLinks = function (tab, o) {
     var motion = (o && o.motion) || '';
     var film = (o && o.film) || motion;
     var m = enc(motion || film || 'film'), f = enc(film || 'film');
     var dash = String(motion || film || 'film').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    var slug = FS.eyeSlug(tab, o && o.sel);
+    var eye = { label: 'Eyecandy', url: 'https://eyecannndy.com/' + (slug ? 'technique/' + slug : '') };
     if (tab === 'frames') {
       return [
         { label: 'Film-Grab', url: 'https://film-grab.com/?s=' + f },
@@ -411,16 +425,21 @@
     }
     if (tab === 'gifs') {
       return [
+        eye,
         { label: 'Giphy', url: 'https://giphy.com/search/' + dash },
         { label: 'Tenor', url: 'https://tenor.com/search/' + dash + '-gifs' },
+        { label: 'Motionographer', url: 'https://motionographer.com/?s=' + m },
+        { label: 'Dribbble', url: 'https://dribbble.com/search/' + dash },
+        { label: 'Behance', url: 'https://www.behance.net/search/projects?search=' + m },
         { label: 'Reddit r/transitions', url: 'https://www.reddit.com/r/transitions/search/?restrict_sr=1&q=' + m },
-        { label: 'Tumblr', url: 'https://www.tumblr.com/tagged/' + m },
         { label: 'Google GIFs', url: 'https://www.google.com/search?tbm=isch&tbs=itp:animated&q=' + m + '%20movie%20scene' }
       ];
     }
     return [
+      eye,
       { label: 'YouTube', url: 'https://www.youtube.com/results?search_query=' + m + '%20movie%20scene' },
       { label: 'Vimeo', url: 'https://vimeo.com/search?q=' + m },
+      { label: 'Motionographer', url: 'https://motionographer.com/?s=' + m },
       { label: 'Dailymotion', url: 'https://www.dailymotion.com/search/' + m + '/videos' },
       { label: 'Pinterest', url: 'https://www.pinterest.com/search/pins/?q=' + m + '%20film' },
       { label: 'Google', url: 'https://www.google.com/search?tbm=vid&q=' + m + '%20movie%20scene' }

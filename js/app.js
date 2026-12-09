@@ -443,7 +443,7 @@
         autoRef.current[id] = auto;
         var ext = id === 'frames'
           ? FS.externalLinks(id, { film: built.text || (res.plan && res.plan.film[0]) || built.tags[0] || (built.films[0]) || (built.catalog[0] && built.catalog[0].t) })
-          : FS.externalLinks(id, { motion: built.queries[0] });
+          : FS.externalLinks(id, { motion: built.queries[0], sel: built.sel });
         setTabState(id, function (x) { return Object.assign({}, x, { sel: built.sel, ext: ext }); });
         var ctx = Object.assign({}, built, { horizontal: horizontal, keys: secrets.keys, st: {} });
         lastRef.current[id] = ctx;

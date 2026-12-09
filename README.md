@@ -31,7 +31,9 @@ Site estático: HTML + CSS + JS, sem build e sem servidor próprio. Funciona no 
 | Movimentos | Dailymotion | não |
 | Movimentos | YouTube | chave grátis |
 
-Nos vídeos, o título precisa citar a técnica ("dolly zoom"), para não vir vídeo qualquer. Os atalhos "Procurar também em" abrem Movie-Screencaps, Shot.Cafe, Pinterest, Google, Reddit, Vimeo etc. já com a busca.
+Nos vídeos, o título precisa citar a técnica ("dolly zoom"), para não vir vídeo qualquer. Os atalhos "Procurar também em" abrem sites sem API aberta já com a busca: Movie-Screencaps, Shot.Cafe, Pinterest, Google, Reddit, Vimeo e, nas abas GIFs e Movimentos, **Eyecandy**, **Motionographer**, **Dribbble** e **Behance**. Só entram serviços gratuitos.
+
+**Eyecandy** (eyecannndy.com, mais de 5.000 GIFs de técnicas de cinema, de Jacobi) é o primeiro atalho das abas GIFs e Movimentos e abre a página da técnica escolhida (match cut, whip pan, dolly zoom, ângulo baixo...). Ele não está embutido nos resultados porque o site não libera os GIFs para outras páginas, e o Find-Scene respeita isso. Motionographer tem uma API aberta, mas os títulos dos artigos quase nunca citam a técnica e a busca traria resultado errado; Dribbble e Behance não têm API gratuita. Por isso os três também entram como atalho.
 
 > O Film-Grab não descreve cada quadro. Tonalidade, situação e número de pessoas escolhem **quais filmes** mostrar (lista própria e etiquetas do site); plano e ângulo ajudam a escolher o filme, mas não filtram quadro a quadro.
 >

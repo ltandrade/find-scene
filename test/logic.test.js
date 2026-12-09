@@ -562,6 +562,29 @@ test('links externos por aba e links dos filmes', () => {
   assert.strictEqual(fl.grab, 'https://film-grab.com/?s=Vertigo');
 });
 
+test('Eyecandy, Motionographer, Dribbble e Behance: links com a técnica certa', () => {
+  const FS = load();
+  const gf = FS.externalLinks('gifs', { motion: 'match cut', sel: { cut: 'match' } });
+  assert.strictEqual(gf[0].label, 'Eyecandy');
+  assert.strictEqual(gf[0].url, 'https://eyecannndy.com/technique/match-cut');
+  assert.ok(gf.some((x) => x.label === 'Motionographer' && x.url === 'https://motionographer.com/?s=match%20cut'));
+  assert.ok(gf.some((x) => x.label === 'Dribbble' && x.url === 'https://dribbble.com/search/match-cut'));
+  assert.ok(gf.some((x) => x.label === 'Behance' && x.url === 'https://www.behance.net/search/projects?search=match%20cut'));
+  /* sem transição escolhida: página geral de transições */
+  assert.strictEqual(FS.externalLinks('gifs', { motion: 'x' })[0].url, 'https://eyecannndy.com/technique/transition');
+  const mv = FS.externalLinks('moves', { motion: 'dolly zoom', sel: { move: 'dzoom' } });
+  assert.strictEqual(mv[0].url, 'https://eyecannndy.com/technique/dolly-zoom');
+  assert.ok(mv.some((x) => x.label === 'Motionographer'));
+  /* sem movimento, o ângulo escolhido serve; sem nada, a página inicial */
+  assert.strictEqual(FS.externalLinks('moves', { motion: 'x', sel: { angle: 'low' } })[0].url, 'https://eyecannndy.com/technique/low-angle');
+  assert.strictEqual(FS.externalLinks('moves', { motion: 'x' })[0].url, 'https://eyecannndy.com/');
+  /* frames não usam o Eyecandy (ele só tem GIFs) */
+  assert.ok(!FS.externalLinks('frames', { film: 'neon' }).some((x) => x.label === 'Eyecandy'));
+  /* todo endereço é https e todo ey do catálogo tem forma de endereço */
+  ['frames', 'gifs', 'moves'].forEach((t) => FS.externalLinks(t, { motion: 'a b', film: 'a b' }).forEach((x) => assert.ok(/^https:\/\//.test(x.url), x.url)));
+  FS.GROUPS.forEach((g) => g.items.forEach((it) => { if (it.ey) assert.match(it.ey, /^[a-z]+(-[a-z]+)*$/, it.id); }));
+});
+
 /* ---------- segurança ---------- */
 test('safeUrl e safeEmbed: só endereços seguros viram link ou player', () => {
   const FS = load();
