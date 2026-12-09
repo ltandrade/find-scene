@@ -111,7 +111,7 @@
     return toks.length ? toks : FS.norm(term).split(' ').filter(Boolean);
   };
 
-  var CONNECT = { and: 1, in: 1, the: 1, a: 1, of: 1, to: 1, n: 1, with: 1, shot: 1, effect: 1 };
+  var CONNECT = { and: 1, in: 1, the: 1, a: 1, of: 1, to: 1, n: 1, with: 1, vs: 1, '&': 1 };
 
   /* O título cita a técnica: as palavras de uma das listas aparecem juntas (em qualquer ordem, com no máximo
      uma palavra de ligação no meio). "Dolly Bindra @ Zoom Holi" não conta como "dolly zoom". Aceita plural com s. */

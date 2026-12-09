@@ -143,7 +143,7 @@
     { id: 'tmdb', tab: 'frames', kind: 'image', label: 'TMDB', sub: 'chave grátis', needsKey: true, keyUrl: 'https://www.themoviedb.org/settings/api' },
     { id: 'giphy', tab: 'gifs', kind: 'gif', label: 'Giphy', sub: 'chave grátis', needsKey: true, keyUrl: 'https://developers.giphy.com/' },
     { id: 'tenor', tab: 'gifs', kind: 'gif', label: 'Tenor', sub: 'chave grátis', needsKey: true, keyUrl: 'https://developers.google.com/tenor/guides/quickstart' },
-    { id: 'dmclips', tab: 'gifs', kind: 'video', label: 'Dailymotion', sub: 'clipes de até 30 s' },
+    { id: 'dmclips', tab: 'gifs', kind: 'video', label: 'Dailymotion · clipes', sub: 'clipes de até 30 s' },
     { id: 'dailymotion', tab: 'moves', kind: 'video', label: 'Dailymotion', sub: 'sem chave' },
     { id: 'youtube', tab: 'moves', kind: 'video', label: 'YouTube', sub: 'chave grátis', needsKey: true, keyUrl: 'https://console.cloud.google.com/apis/library/youtube.googleapis.com' }
   ];

@@ -220,6 +220,9 @@ test('mustTokens e titleHas: o título precisa citar a técnica', () => {
   assert.ok(!FS.titleHas('Dolly parton zoomed', lists));
   assert.ok(!FS.titleHas('Funny cat video', lists));
   assert.ok(!FS.titleHas('Dolly Bindra @ Zoom Holi Party 2015', lists), 'palavras soltas não contam');
+  assert.ok(FS.titleHas('The Difference Between Dolly & Zoom Shots', lists));
+  assert.ok(!FS.titleHas('Fast Pace Action Cricket Square Cut Shot Match Play', [FS.mustTokens('match cut')]), 'palavras de outro assunto no meio');
+  assert.ok(FS.titleHas('Match Cut compilation', [FS.mustTokens('match cut')]));
   assert.ok(FS.titleHas('Zoom and dolly shot compilation', lists));
   assert.ok(FS.titleHas('The Zoom Dolly', lists), 'ordem invertida');
   assert.ok(FS.titleHas('Steadicam shots', [FS.mustTokens('steadicam')]));
