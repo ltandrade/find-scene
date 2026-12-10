@@ -14,12 +14,12 @@
     return c == null ? '' : String(c);
   }
 
-  /* serviços com API no formato da OpenAI (LLM7, Groq, OpenRouter, Mistral) */
-  function openAiCompat(url, token, model, prompt) {
+  /* serviços com API no formato da OpenAI (LLM7, Groq, OpenRouter, Mistral, DeepSeek); extra = campos a mais no pedido */
+  function openAiCompat(url, token, model, prompt, extra) {
     return FS.fetchTimeout(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify({ model: model, temperature: 0.2, max_tokens: 700, messages: [{ role: 'user', content: prompt }] })
+      body: JSON.stringify(Object.assign({ model: model, temperature: 0.2, max_tokens: 700, messages: [{ role: 'user', content: prompt }] }, extra || {}))
     }, 12000).then(function (r) { return r.json(); }).then(function (j) {
       var m = j && j.choices && j.choices[0] && j.choices[0].message;
       return textOf(m && m.content);
@@ -68,6 +68,11 @@
         },
         body: JSON.stringify({ model: c.model || 'claude-haiku-5-5', max_tokens: 700, messages: [{ role: 'user', content: prompt }] })
       }, 15000).then(function (r) { return r.json(); }).then(function (j) { return textOf(j && j.content); });
+    },
+    /* DeepSeek: IA paga, usa a chave da API do próprio usuário. O modo "thinking" vem ligado por padrão;
+       aqui fica desligado, porque a tarefa é curta e assim a resposta sai mais rápida e mais barata. */
+    deepseek: function (prompt, c) {
+      return openAiCompat('https://api.deepseek.com/chat/completions', c.key, c.model || 'deepseek-flash', prompt, { thinking: { type: 'disabled' } });
     },
     gemini: function (prompt, c) {
       var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(c.model || 'gemini-2.5-flash') + ':generateContent';

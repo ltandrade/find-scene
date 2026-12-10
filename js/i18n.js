@@ -126,6 +126,12 @@
       'Claude is paid: Anthropic bills API usage (each search uses few tokens). A Claude.ai subscription does not work as a key. Create a key just for this site and set a spending limit.',
       'Claude es de pago: Anthropic cobra por uso de la API (cada búsqueda usa pocos tokens). La suscripción de Claude.ai no sirve como clave. Crea una clave solo para este sitio y fija un límite de gasto.'
     ],
+    'ai.sub.deepseek': ['IA paga · chave da API do DeepSeek', 'Paid AI · DeepSeek API key', 'IA de pago · clave de la API de DeepSeek'],
+    'keys.paid.deepseek': [
+      'DeepSeek é pago: a API cobra por uso, descontando de um saldo que você carrega antes (cada busca usa poucos tokens). Crie uma chave só para este site.',
+      'DeepSeek is paid: the API bills usage against a balance you top up first (each search uses few tokens). Create a key just for this site.',
+      'DeepSeek es de pago: la API cobra por uso, descontando de un saldo que recargas antes (cada búsqueda usa pocos tokens). Crea una clave solo para este sitio.'
+    ],
     'ai.sub.gemini': ['chave grátis do AI Studio', 'free AI Studio key', 'clave gratis de AI Studio'],
     'ai.sub.groq': ['chave grátis', 'free key', 'clave gratis'],
     'ai.sub.openrouter': ['chave grátis, modelos :free', 'free key, :free models', 'clave gratis, modelos :free'],

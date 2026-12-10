@@ -801,6 +801,39 @@ test('Mistral: só entra com a chave, que vai no cabeçalho; modelo padrão e mo
   assert.ok(html.includes('https://api.mistral.ai'), 'a CSP libera api.mistral.ai');
 });
 
+test('DeepSeek: IA paga, só entra com a chave; chave no cabeçalho e thinking desligado', async () => {
+  const f = routes([['api.deepseek.com', chat(PLAN_B)]]);
+  const FS = load(f);
+  const def = FS.AIS.find((d) => d.id === 'deepseek');
+  assert.ok(def && def.needsKey && def.paid && !def.defaultOn, 'DeepSeek pede chave, é paga e começa desligada');
+  ['pt', 'en', 'es'].forEach((lang) => { FS.setLang(lang); assert.notStrictEqual(FS.t('keys.paid.deepseek'), 'keys.paid.deepseek', lang); });
+  const cfg = FS.defaultAiCfg();
+  cfg.on = { deepseek: true };
+  assert.strictEqual(FS.aiEnabled(cfg).length, 0);
+  cfg.keys = { deepseek: 'sk-ds-teste' };
+  const res = await FS.aiPlan('frames', 'x y', {}, cfg, null, { noCache: true });
+  assert.deepStrictEqual(arr(res.runs.map((r) => r.id + ':' + r.state)), ['deepseek:ok']);
+  const c = f.calls[0];
+  assert.strictEqual(c.url, 'https://api.deepseek.com/chat/completions');
+  assert.strictEqual(c.opts.headers.Authorization, 'Bearer sk-ds-teste');
+  const body = JSON.parse(c.opts.body);
+  assert.strictEqual(body.model, 'deepseek-flash');
+  assert.strictEqual(body.thinking.type, 'disabled');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('https://api.deepseek.com'), 'a CSP libera api.deepseek.com');
+});
+
+test('as outras IAs no formato da OpenAI não recebem o campo thinking', async () => {
+  const f = routes([['api.groq.com', chat(PLAN_A)], ['api.mistral.ai', chat(PLAN_A)]]);
+  const FS = load(f);
+  const cfg = FS.defaultAiCfg();
+  cfg.on = { groq: true, mistral: true };
+  cfg.keys = { groq: 'QK', mistral: 'MK' };
+  await FS.aiPlan('frames', 'x y', {}, cfg, null, { noCache: true });
+  assert.strictEqual(f.calls.length, 2);
+  f.calls.forEach((c) => assert.ok(!('thinking' in JSON.parse(c.opts.body)), c.url));
+});
+
 test('toda IA da lista tem função de chamada e descrição nos três idiomas', () => {
   const FS = load();
   FS.AIS.forEach((d) => {
