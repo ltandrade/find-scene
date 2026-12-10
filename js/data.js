@@ -160,7 +160,8 @@
     { id: 'puter', label: 'Puter', sub: 'GPT, Claude, Gemini · pede login grátis no Puter', defaultOn: false },
     { id: 'gemini', label: 'Google Gemini', sub: 'chave grátis do AI Studio', needsKey: true, keyUrl: 'https://aistudio.google.com/apikey', model: 'gemini-2.5-flash' },
     { id: 'groq', label: 'Groq', sub: 'chave grátis', needsKey: true, keyUrl: 'https://console.groq.com/keys', model: 'llama-3.3-70b-versatile' },
-    { id: 'openrouter', label: 'OpenRouter', sub: 'chave grátis, modelos :free', needsKey: true, keyUrl: 'https://openrouter.ai/keys', model: 'openrouter/free' }
+    { id: 'openrouter', label: 'OpenRouter', sub: 'chave grátis, modelos :free', needsKey: true, keyUrl: 'https://openrouter.ai/keys', model: 'openrouter/free' },
+    { id: 'mistral', label: 'Mistral', sub: 'chave grátis · no modo gratuito os pedidos podem treinar os modelos', needsKey: true, keyUrl: 'https://console.mistral.ai/', model: 'mistral-small-latest' }
   ];
 
   FS.sourceDef = function (id) {

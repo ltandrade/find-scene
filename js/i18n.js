@@ -129,6 +129,7 @@
     'ai.sub.gemini': ['chave grátis do AI Studio', 'free AI Studio key', 'clave gratis de AI Studio'],
     'ai.sub.groq': ['chave grátis', 'free key', 'clave gratis'],
     'ai.sub.openrouter': ['chave grátis, modelos :free', 'free key, :free models', 'clave gratis, modelos :free'],
+    'ai.sub.mistral': ['chave grátis · no modo gratuito os pedidos podem treinar os modelos', 'free key · in free mode requests may be used to train the models', 'clave gratis · en el modo gratuito las consultas pueden entrenar los modelos'],
     'keynote': ['* precisa de chave (a maioria é grátis), veja “Chaves opcionais”', '* needs a key (most are free), see “Optional keys”', '* necesita clave (la mayoría es gratis), mira “Claves opcionales”'],
 
     'src.name': ['Fontes desta aba', 'Sources for this tab', 'Fuentes de esta pestaña'],

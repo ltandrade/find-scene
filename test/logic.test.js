@@ -778,6 +778,37 @@ test('IAs com chave só entram com a chave; a chave vai no cabeçalho, nunca na 
   assert.strictEqual(JSON.parse(cl.opts.body).model, 'claude-haiku-5-5');
 });
 
+test('Mistral: só entra com a chave, que vai no cabeçalho; modelo padrão e modelo escolhido', async () => {
+  const f = routes([['api.mistral.ai', chat(PLAN_A)]]);
+  const FS = load(f);
+  const def = FS.AIS.find((d) => d.id === 'mistral');
+  assert.ok(def && def.needsKey && !def.paid && !def.defaultOn, 'Mistral pede chave, é grátis e começa desligada');
+  assert.ok(/^https:\/\//.test(def.keyUrl));
+  const cfg = FS.defaultAiCfg();
+  cfg.on = { mistral: true };
+  assert.strictEqual(FS.aiEnabled(cfg).length, 0);
+  cfg.keys = { mistral: 'MK-teste' };
+  const res = await FS.aiPlan('frames', 'x y', {}, cfg, null, { noCache: true });
+  assert.deepStrictEqual(arr(res.runs.map((r) => r.id + ':' + r.state)), ['mistral:ok']);
+  const c = f.calls[0];
+  assert.strictEqual(c.url, 'https://api.mistral.ai/v1/chat/completions');
+  assert.strictEqual(c.opts.headers.Authorization, 'Bearer MK-teste');
+  assert.strictEqual(JSON.parse(c.opts.body).model, 'mistral-small-latest');
+  cfg.models = { mistral: 'mistral-medium-latest' };
+  await FS.aiPlan('frames', 'x y', {}, cfg, null, { noCache: true });
+  assert.strictEqual(JSON.parse(f.calls[1].opts.body).model, 'mistral-medium-latest');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('https://api.mistral.ai'), 'a CSP libera api.mistral.ai');
+});
+
+test('toda IA da lista tem função de chamada e descrição nos três idiomas', () => {
+  const FS = load();
+  FS.AIS.forEach((d) => {
+    assert.strictEqual(typeof FS.aiProviders[d.id], 'function', d.id);
+    ['pt', 'en', 'es'].forEach((lang) => { FS.setLang(lang); assert.notStrictEqual(FS.t('ai.sub.' + d.id), 'ai.sub.' + d.id, d.id + ' ' + lang); });
+  });
+});
+
 test('chave do Claude inválida vira erro de chave, sem derrubar as outras IAs', async () => {
   const f = routes([
     ['api.anthropic.com', () => json({ error: { message: 'invalid x-api-key' } }, 401)],

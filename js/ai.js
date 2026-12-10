@@ -14,7 +14,7 @@
     return c == null ? '' : String(c);
   }
 
-  /* serviços com API no formato da OpenAI (LLM7, Groq, OpenRouter) */
+  /* serviços com API no formato da OpenAI (LLM7, Groq, OpenRouter, Mistral) */
   function openAiCompat(url, token, model, prompt) {
     return FS.fetchTimeout(url, {
       method: 'POST',
@@ -85,6 +85,10 @@
     },
     openrouter: function (prompt, c) {
       return openAiCompat('https://openrouter.ai/api/v1/chat/completions', c.key, c.model || 'openrouter/free', prompt);
+    },
+    /* Mistral: modo gratuito sem cartão; a API aceita chamadas direto do navegador (conferido em 2026-12-10) */
+    mistral: function (prompt, c) {
+      return openAiCompat('https://api.mistral.ai/v1/chat/completions', c.key, c.model || 'mistral-small-latest', prompt);
     }
   };
   FS.aiProviders = providers;

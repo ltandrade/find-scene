@@ -12,13 +12,13 @@
     ['Film-Grab', 'https://film-grab.com'], ['TMDB', 'https://www.themoviedb.org'], ['Giphy', 'https://giphy.com'], ['Tenor', 'https://tenor.com'],
     ['Dailymotion', 'https://www.dailymotion.com'], ['YouTube', 'https://www.youtube.com'],
     ['Pollinations', 'https://pollinations.ai'], ['LLM7', 'https://llm7.io'], ['Puter', 'https://puter.com'],
-    ['Claude', 'https://www.anthropic.com/claude'], ['Google Gemini', 'https://aistudio.google.com'], ['Groq', 'https://groq.com'], ['OpenRouter', 'https://openrouter.ai']
+    ['Claude', 'https://www.anthropic.com/claude'], ['Google Gemini', 'https://aistudio.google.com'], ['Groq', 'https://groq.com'], ['OpenRouter', 'https://openrouter.ai'], ['Mistral', 'https://mistral.ai']
   ];
   /* serviços que a política de segurança (CSP em index.html) deixa o site contatar */
   var HOSTS = [
     'film-grab.com', 'api.themoviedb.org', 'image.tmdb.org', 'api.giphy.com', 'media.giphy.com', 'tenor.googleapis.com', 'media.tenor.com',
     'api.dailymotion.com', 'dailymotion.com', 'googleapis.com (YouTube)', 'youtube-nocookie.com', 'api.anthropic.com', 'generativelanguage.googleapis.com',
-    'api.groq.com', 'openrouter.ai', 'text.pollinations.ai', 'api.llm7.io', 'puter.com', 'fonts.googleapis.com'
+    'api.groq.com', 'openrouter.ai', 'api.mistral.ai', 'text.pollinations.ai', 'api.llm7.io', 'puter.com', 'fonts.googleapis.com'
   ];
 
   function srcLabel(id) { var d = FS.sourceDef(id); return d ? FS.sourceLabel(d) : id; }

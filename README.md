@@ -48,6 +48,7 @@ Nos vídeos, o título precisa citar a técnica ("dolly zoom"), para não vir v�
 | Puter | pede login | Desligada. Carrega `js.puter.com` só se ligar. |
 | Claude (Anthropic) | **paga** | Chave em console.anthropic.com. Defina um limite de gasto. Modelo padrão `claude-haiku-5-5`, editável. |
 | Google Gemini, Groq, OpenRouter | grátis | Modelo editável. |
+| Mistral | grátis | Chave em console.mistral.ai (modo gratuito, sem cartão). Modelo padrão `mistral-small-latest`, editável. No modo gratuito a Mistral pode usar os pedidos para treinar os modelos. |
 
 ## Segurança e privacidade
 
