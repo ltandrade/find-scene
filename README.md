@@ -82,11 +82,27 @@ node --test test/logic.test.js
 
 Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`. Ao mudar arquivos, troque o `?v=` em `index.html`.
 
+## Design
+
+O visual segue o design system **Portfólio**, o sistema do portfólio de direção de arte & motion. Princípios: blocos retos e cor chapada, sem sombra nem gradiente; pílula só no botão; lima marca a ação; títulos em Space Grotesk com uma palavra de destaque em Instrument Serif itálico; mono em caixa-alta para informação.
+
+| O que | Onde |
+| --- | --- |
+| **Tokens**: cores, fontes, tamanhos de texto, margem, gutter, raio | `ds/tokens.css`. Variáveis CSS (`--base-preto`, `--acento-lima`, `--font-display`, `--margem`…) e classes de texto (`.display-l`, `.texto-m`, `.label-m`…) |
+| **Componentes**: `Titulo`, `BotaoPill`, `ClienteLogo`, `Selo`, `Faixa`, `ProjetoItem` | `ds/bundle.js` (expõe `window.Portfolio`) e `ds/bundle.css` |
+| **Estilos do app** (prefixo `fs-`) | `css/app.css`, escrito com as variáveis do sistema (`var(--…)`) |
+| **Fontes** | Google Fonts (Space Grotesk, Instrument Serif, Inter, Roboto Mono), carregadas por `ds/bundle.css` |
+| **Design original** | Arquivo `Portfolio_Wireframe_Site_e_Slides_v2`, de onde o sistema foi extraído |
+
+Paleta: preto `#1f1d1e`, off-white `#f4f2ed`, lima `#d7df22`, laranja `#f15831`, roxo `#665faa`; `#dad8d4` e `#b4b2af` para placeholder e linhas.
+
+Ordem no `index.html`: `ds/tokens.css` → `ds/bundle.css` → `css/app.css`. Os arquivos de `ds/` são cópias dos arquivos do sistema (`tokens.css`, `components/bundle.css`, `components/bundle.js`). Para mudar cor, fonte ou espaçamento, mude no sistema e copie de novo para `ds/`; o `css/app.css` só usa as variáveis.
+
 ## Estrutura
 
 ```
 index.html        página e política de segurança (CSP)
-css/app.css       estilos (só tokens do design system)
+css/app.css       estilos do app (usam as variáveis do design system)
 js/data.js        abas, filtros, fontes e IAs
 js/catalog.js     216 filmes com id do Film-Grab e etiquetas
 js/i18n.js        textos PT/EN/ES
@@ -95,7 +111,8 @@ js/net.js         fetch com limite de tempo, fila do Film-Grab, armazenamento e 
 js/ai.js          IAs em paralelo, cache de planos
 js/sources.js     fontes, download, links externos
 js/app.js         interface (React 18 + htm, sem build)
-ds/  vendor/      design system "Portfólio" e bibliotecas locais
+ds/               design system "Portfólio": tokens.css, bundle.css, bundle.js
+vendor/           bibliotecas locais (React, ReactDOM, htm)
 test/             testes (node:test, sem dependências)
 ```
 
