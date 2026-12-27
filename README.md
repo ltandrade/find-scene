@@ -98,6 +98,10 @@ Paleta: preto `#1f1d1e`, off-white `#f4f2ed`, lima `#d7df22`, laranja `#f15831`,
 
 Ordem no `index.html`: `ds/tokens.css` → `ds/bundle.css` → `css/app.css`. Os arquivos de `ds/` são cópias dos arquivos do sistema (`tokens.css`, `components/bundle.css`, `components/bundle.js`). Para mudar cor, fonte ou espaçamento, mude no sistema e copie de novo para `ds/`; o `css/app.css` só usa as variáveis.
 
+### Visual "Mesa"
+
+Por cima do sistema Portfólio entra a folha `css/mesa.css`, carregada por último: um desktop retrô em duas cores (`#1F1D1E` e `#F4F2ED`), com fundo pontilhado, janelas de borda de 2 px e sombra dura, barra de título invertida, Pixelify Sans nos rótulos e Archivo nos textos. Ela só muda a aparência; tirar o `<link>` do `index.html` devolve o visual anterior. As duas fontes vêm do Google Fonts, já permitido pela política de segurança.
+
 ## Estrutura
 
 ```
