@@ -149,3 +149,6 @@ body { background-color: var(--papel); background-image: radial-gradient(var(--t
   .fs-tab__nome { font-size: 16px; }
   .fs-lang { border-left: 0; padding-left: 0; }
 }
+
+/* um peso só no nome do projeto */
+h1 em{font-weight:600!important}
